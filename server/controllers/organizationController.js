@@ -1,26 +1,93 @@
- const {
-  createOrganizationService,
+const {
+    createOrganizationService,
+    getOrganizationsService,
+    getOrganizationByIdService,
+    updateOrganizationService,
+    deleteOrganizationService
 } = require("../services/organizationService");
 
-const createOrganization = async (req, res) => {
-  try {
-    const organization = await createOrganizationService(req.body);
+// Create
+const createOrganization = async (req, res, next) => {
+    try {
+        const organization = await createOrganizationService(req.body);
 
-    return res.status(201).json({
-      success: true,
-      message: "Organization Created Successfully",
-      data: organization,
-    });
-  } catch (error) {
-    console.log(error);
+        res.status(201).json({
+            success: true,
+            data: organization
+        });
 
-    return res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
-  }
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get All
+const getOrganizations = async (req, res, next) => {
+    try {
+        const organizations = await getOrganizationsService();
+
+        res.json({
+            success: true,
+            data: organizations
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get By ID
+const getOrganization = async (req, res, next) => {
+    try {
+        const organization = await getOrganizationByIdService(req.params.id);
+
+        res.json({
+            success: true,
+            data: organization
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Update
+const updateOrganization = async (req, res, next) => {
+    try {
+        const organization = await updateOrganizationService(
+            req.params.id,
+            req.body
+        );
+
+        res.json({
+            success: true,
+            data: organization
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Delete
+const deleteOrganization = async (req, res, next) => {
+    try {
+        await deleteOrganizationService(req.params.id);
+
+        res.json({
+            success: true,
+            message: "Organization Deleted Successfully"
+        });
+
+    } catch (error) {
+        next(error);
+    }
 };
 
 module.exports = {
-  createOrganization,
+    createOrganization,
+    getOrganizations,
+    getOrganization,
+    updateOrganization,
+    deleteOrganization
 };

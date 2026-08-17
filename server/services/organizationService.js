@@ -1,17 +1,29 @@
-const {
+const organizationRepository = require("../repositories/organizationRepository");
 
-    createOrganization
+const createOrganizationService = async (data) => {
+    return await organizationRepository.createOrganization(data);
+};
 
-} = require("../repositories/organizationRepository");
+const getOrganizationsService = async () => {
+    return await organizationRepository.getOrganizations();
+};
 
-const createOrganizationService = async (organizationData) => {
+const getOrganizationByIdService = async (id) => {
+    return await organizationRepository.getOrganizationById(id);
+};
 
-    return await createOrganization(organizationData);
+const updateOrganizationService = async (id, data) => {
+    return await organizationRepository.updateOrganization(id, data);
+};
 
+const deleteOrganizationService = async (id) => {
+    return await organizationRepository.deleteOrganization(id);
 };
 
 module.exports = {
-
-    createOrganizationService
-
+    createOrganizationService,
+    getOrganizationsService,
+    getOrganizationByIdService,
+    updateOrganizationService,
+    deleteOrganizationService
 };

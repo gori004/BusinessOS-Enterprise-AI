@@ -1,69 +1,115 @@
-const {
+ const {
+    createCustomerService,
+    getCustomersService,
+    getCustomerByIdService,
+    updateCustomerService,
+    deleteCustomerService
+} = require("../services/customerService");
 
-createCustomerService,
+// Create
+const createCustomer = async (req, res, next) => {
 
-getCustomersService
+    try {
 
-}=require("../services/customerService");
+        const customer = await createCustomerService({
+            ...req.body,
+            organization: req.user.organization
+        });
 
-const createCustomer=async(req,res,next)=>{
+        res.status(201).json({
+            success: true,
+            data: customer
+        });
 
-try{
-
-const customer=await createCustomerService({
-
-...req.body,
-
-organization:req.user.organization
-
-});
-
-res.status(201).json({
-
-success:true,
-
-data:customer
-
-});
-
-}catch(error){
-
-next(error);
-
-}
+    } catch (error) {
+        next(error);
+    }
 
 };
 
-const getCustomers=async(req,res,next)=>{
+// Get All
+const getCustomers = async (req, res, next) => {
 
-try{
+    try {
 
-const customers=await getCustomersService(
+        const customers = await getCustomersService(
+            req.user.organization
+        );
 
-req.user.organization
+        res.json({
+            success: true,
+            data: customers
+        });
 
-);
-
-res.json({
-
-success:true,
-
-data:customers
-
-});
-
-}catch(error){
-
-next(error);
-
-}
+    } catch (error) {
+        next(error);
+    }
 
 };
 
-module.exports={
+// Get By ID
+const getCustomer = async (req, res, next) => {
 
-createCustomer,
+    try {
 
-getCustomers
+        const customer = await getCustomerByIdService(
+            req.params.id
+        );
 
+        res.json({
+            success: true,
+            data: customer
+        });
+
+    } catch (error) {
+        next(error);
+    }
+
+};
+
+// Update
+const updateCustomer = async (req, res, next) => {
+
+    try {
+
+        const customer = await updateCustomerService(
+            req.params.id,
+            req.body
+        );
+
+        res.json({
+            success: true,
+            data: customer
+        });
+
+    } catch (error) {
+        next(error);
+    }
+
+};
+
+// Delete
+const deleteCustomer = async (req, res, next) => {
+
+    try {
+
+        await deleteCustomerService(req.params.id);
+
+        res.json({
+            success: true,
+            message: "Customer Deleted Successfully"
+        });
+
+    } catch (error) {
+        next(error);
+    }
+
+};
+
+module.exports = {
+    createCustomer,
+    getCustomers,
+    getCustomer,
+    updateCustomer,
+    deleteCustomer
 };

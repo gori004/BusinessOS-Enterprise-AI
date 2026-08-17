@@ -1,59 +1,59 @@
- const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+const bcrypt = require("bcryptjs");
 
-const {
-    findUserByEmail,
-    createUser,
-} = require("../repositories/authRepository");
+const authRepository = require("../repositories/authRepository");
 
-// Register
-const registerUserService = async (userData) => {
+const generateToken = require("../utils/generateToken");
 
-    const existingUser = await findUserByEmail(userData.email);
+const registerService = async (data) => {
+
+    const existingUser = await authRepository.findUserByEmail(
+        data.email
+    );
 
     if (existingUser) {
-        throw new Error("Email already exists");
+        throw new Error("Email already registered");
     }
 
-    userData.password = await bcrypt.hash(userData.password, 10);
+    const hashedPassword = await bcrypt.hash(
+        data.password,
+        10
+    );
 
-    return await createUser(userData);
+    const user = await authRepository.createUser({
+
+        ...data,
+
+        password: hashedPassword
+
+    });
+
+    return user;
 };
 
-// Login
-const loginUserService = async ({ email, password }) => {
+const loginService = async (email, password) => {
 
-    const user = await findUserByEmail(email);
+    const user = await authRepository.findUserByEmail(email);
 
     if (!user) {
         throw new Error("Invalid Email or Password");
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(
+        password,
+        user.password
+    );
 
     if (!isMatch) {
         throw new Error("Invalid Email or Password");
     }
 
-    const token = jwt.sign(
-        {
-            id: user._id,
-            role: user.role,
-            organization: user.organization
-        },
-        process.env.JWT_SECRET,
-        {
-            expiresIn: "7d"
-        }
-    );
-
     return {
-        token,
-        user
+        user,
+        token: generateToken(user)
     };
 };
 
 module.exports = {
-    registerUserService,
-    loginUserService
+    registerService,
+    loginService
 };

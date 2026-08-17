@@ -1,12 +1,18 @@
 const errorMiddleware = (err, req, res, next) => {
 
-    const statusCode = err.statusCode || 500;
+    console.error(err);
 
-    res.status(statusCode).json({
+    res.status(err.statusCode || 500).json({
 
         success: false,
 
-        message: err.message || "Internal Server Error"
+        message: err.message || "Internal Server Error",
+
+        ...(process.env.NODE_ENV !== "production" && {
+
+            stack: err.stack
+
+        })
 
     });
 

@@ -1,67 +1,21 @@
-const validateOrganization = (req, res, next) => {
+const Joi = require("joi");
 
-    const {
+module.exports = Joi.object({
 
-        name,
+    name: Joi.string().required(),
 
-        email,
+    businessType: Joi.string().required(),
 
-        businessType,
+    email: Joi.string().email().required(),
 
-        phone
+    phone: Joi.string().required(),
 
-    } = req.body;
+    address: Joi.string().allow(""),
 
-    if (!name || name.trim().length < 3) {
+    city: Joi.string().allow(""),
 
-        return res.status(400).json({
+    state: Joi.string().allow(""),
 
-            success: false,
+    country: Joi.string().allow("")
 
-            message: "Organization name must be at least 3 characters."
-
-        });
-
-    }
-
-    if (!email) {
-
-        return res.status(400).json({
-
-            success: false,
-
-            message: "Email is required."
-
-        });
-
-    }
-
-    if (!phone) {
-
-        return res.status(400).json({
-
-            success: false,
-
-            message: "Phone number is required."
-
-        });
-
-    }
-
-    if (!businessType) {
-
-        return res.status(400).json({
-
-            success: false,
-
-            message: "Business Type is required."
-
-        });
-
-    }
-
-    next();
-
-};
-
-module.exports = validateOrganization;
+});

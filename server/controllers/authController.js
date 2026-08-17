@@ -1,12 +1,14 @@
-const { registerUserService } = require("../services/authService");
+const authService = require("../services/authService");
 
 const register = async (req, res, next) => {
 
     try {
 
-        const user = await registerUserService(req.body);
+        const user = await authService.registerService(
+            req.body
+        );
 
-        return res.status(201).json({
+        res.status(201).json({
 
             success: true,
 
@@ -24,8 +26,37 @@ const register = async (req, res, next) => {
 
 };
 
+const login = async (req, res, next) => {
+
+    try {
+
+        const result = await authService.loginService(
+
+            req.body.email,
+
+            req.body.password
+
+        );
+
+        res.json({
+
+            success: true,
+
+            token: result.token,
+
+            user: result.user
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
 module.exports = {
-
-    register
-
+    register,
+    login
 };

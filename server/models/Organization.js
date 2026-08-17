@@ -1,87 +1,66 @@
 const mongoose = require("mongoose");
 
 const organizationSchema = new mongoose.Schema(
-  {
+{
     name: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 3,
-      maxlength: 100,
+        type: String,
+        required: true,
+        trim: true
     },
 
     businessType: {
-      type: String,
-      required: true,
-      enum: [
-        "Electronics",
-        "Pest Control",
-        "Medical",
-        "Retail",
-        "Restaurant",
-        "Wholesale",
-        "Service",
-      ],
+        type: String,
+        required: true
     },
 
     email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true
     },
 
     phone: {
-      type: String,
-      required: true,
+        type: String,
+        required: true
     },
 
     address: {
-      type: String,
-      required: true,
+        type: String,
+        default: ""
     },
 
     city: {
-      type: String,
-      required: true,
+        type: String,
+        default: ""
     },
 
     state: {
-      type: String,
-      required: true,
+        type: String,
+        default: ""
     },
 
     country: {
-      type: String,
-      default: "India",
+        type: String,
+        default: "India"
     },
 
     currency: {
-      type: String,
-      default: "INR",
+        type: String,
+        default: "INR"
     },
 
-    timezone: {
-      type: String,
-      default: "Asia/Kolkata",
-    },
+    isActive: {
+        type: Boolean,
+        default: true
+    }
 
-    subscription: {
-      type: String,
-      enum: ["Free", "Pro", "Enterprise"],
-      default: "Free",
-    },
+},
+{
+    timestamps: true
+});
 
-    status: {
-      type: String,
-      enum: ["Active", "Inactive"],
-      default: "Active",
-    },
-  },
-  {
-    timestamps: true,
-  }
+module.exports = mongoose.model(
+    "Organization",
+    organizationSchema
 );
-
-module.exports = mongoose.model("Organization", organizationSchema);

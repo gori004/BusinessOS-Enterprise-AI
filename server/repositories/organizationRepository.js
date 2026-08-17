@@ -1,21 +1,33 @@
 const Organization = require("../models/Organization");
 
-const createOrganization = async (organizationData) => {
-
-    return await Organization.create(organizationData);
-
+const createOrganization = async (data) => {
+    return await Organization.create(data);
 };
 
-const getAllOrganizations = async () => {
-
+const getOrganizations = async () => {
     return await Organization.find();
+};
 
+const getOrganizationById = async (id) => {
+    return await Organization.findById(id);
+};
+
+const updateOrganization = async (id, data) => {
+    return await Organization.findByIdAndUpdate(
+        id,
+        data,
+        { new: true }
+    );
+};
+
+const deleteOrganization = async (id) => {
+    return await Organization.findByIdAndDelete(id);
 };
 
 module.exports = {
-
     createOrganization,
-
-    getAllOrganizations
-
+    getOrganizations,
+    getOrganizationById,
+    updateOrganization,
+    deleteOrganization
 };

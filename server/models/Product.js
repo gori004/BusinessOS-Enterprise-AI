@@ -20,16 +20,23 @@ const productSchema = new mongoose.Schema({
         unique: true,
         uppercase: true
     },
+    image:{
+
+type:String,
+
+default:""
+
+},
 
     barcode: {
         type: String,
         default: ""
     },
 
-     category: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Category",
-    required: true
+      category: {
+    type: String,
+    required: true,
+    trim: true
 },
 
     brand: {
