@@ -54,38 +54,55 @@ const createSaleService = async (saleData) => {
         // -------------------------
         // Invoice Number
         // -------------------------
+// -------------------------
+// Generate unique invoice number
+// -------------------------
 
-        const lastSale = await Sale.findOne({
-            organization: saleData.organization
+const lastSale =
+    await Sale.findOne({})
+        .sort({
+            createdAt: -1
         })
-            .sort({
-                createdAt: -1
-            })
-            .session(session);
+        .session(session);
 
-        let invoiceNumber = "SAL-1001";
+let nextNumber = 1001;
 
-        if (
-            lastSale &&
-            lastSale.invoiceNumber
-        ) {
+if (
+    lastSale &&
+    lastSale.invoiceNumber
+) {
 
-            const match =
-                lastSale.invoiceNumber.match(
-                    /(\d+)$/
-                );
+    const match =
+        lastSale.invoiceNumber.match(
+            /(\d+)$/
+        );
 
-            if (match) {
+    if (match) {
 
-                invoiceNumber =
-                    `SAL-${Number(match[1]) + 1}`;
+        nextNumber =
+            Number(match[1]) + 1;
 
-            }
+    }
+}
 
-        }
+let invoiceNumber =
+    `SAL-${nextNumber}`;
 
-        saleData.invoiceNumber =
-            invoiceNumber;
+// Make sure invoice number is globally unique
+while (
+    await Sale.exists({
+        invoiceNumber
+    })
+) {
+
+    nextNumber += 1;
+
+    invoiceNumber =
+        `SAL-${nextNumber}`;
+}
+
+saleData.invoiceNumber =
+    invoiceNumber;
 
         // -------------------------
         // Validate + Reduce Stock
