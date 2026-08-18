@@ -13,7 +13,30 @@ const createPurchase = async (data, session) => {
 
     return purchases[0];
 };
+// =========================
+// CHECK INVOICE NUMBER
+// =========================
 
+const invoiceNumberExists = async (
+    invoiceNumber,
+    session
+) => {
+
+    let query =
+        Purchase.exists({
+            invoiceNumber
+        });
+
+    if (session) {
+
+        query =
+            query.session(session);
+
+    }
+
+    return await query;
+
+};
 // =========================
 // GET ALL PURCHASES
 // =========================
@@ -146,5 +169,6 @@ module.exports = {
     getPurchaseById,
     updatePurchase,
     deletePurchase,
-    getLastPurchase
+    getLastPurchase,
+    invoiceNumberExists
 };

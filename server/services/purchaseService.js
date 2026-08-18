@@ -46,38 +46,57 @@ const createPurchaseService = async (data) => {
             );
         }
 
-        const lastPurchase =
-            await purchaseRepository.getLastPurchase(
-                data.organization,
-                session
-            );
+        // -------------------------
+// Generate unique invoice number
+// -------------------------
 
-        let invoiceNumber = "PUR-1001";
+const lastPurchase =
+    await purchaseRepository.getLastPurchase(
+        data.organization,
+        session
+    );
 
-        if (
-            lastPurchase &&
-            lastPurchase.invoiceNumber
-        ) {
+let nextNumber = 1001;
 
-            const match =
-                lastPurchase.invoiceNumber.match(
-                    /(\d+)$/
-                );
+if (
+    lastPurchase &&
+    lastPurchase.invoiceNumber
+) {
 
-            if (match) {
+    const match =
+        lastPurchase.invoiceNumber.match(
+            /(\d+)$/
+        );
 
-                const lastNumber =
-                    Number(match[1]);
+    if (match) {
 
-                invoiceNumber =
-                    `PUR-${lastNumber + 1}`;
+        nextNumber =
+            Number(match[1]) + 1;
 
-            }
-        }
+    }
 
-        data.invoiceNumber =
-            invoiceNumber;
+}
 
+let invoiceNumber =
+    `PUR-${nextNumber}`;
+
+// Make sure invoice number is globally unique
+while (
+    await purchaseRepository.invoiceNumberExists(
+        invoiceNumber,
+        session
+    )
+) {
+
+    nextNumber += 1;
+
+    invoiceNumber =
+        `PUR-${nextNumber}`;
+
+}
+
+data.invoiceNumber =
+    invoiceNumber;
         const purchase =
             await purchaseRepository.createPurchase(
                 data,
