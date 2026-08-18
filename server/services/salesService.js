@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const Sale = require("../models/Sale");
+const Product = require("../models/Product");
 
 const {
     createSale,
@@ -10,12 +11,8 @@ const {
     deleteSale
 } = require("../repositories/salesRepository");
 
-const productRepository =
-    require("../repositories/productRepository");
-
 const stockMovementRepository =
     require("../repositories/stockMovementRepository");
-
 
 // =====================================================
 // CREATE SALE
@@ -23,8 +20,7 @@ const stockMovementRepository =
 
 const createSaleService = async (saleData) => {
 
-    const session =
-        await mongoose.startSession();
+    const session = await mongoose.startSession();
 
     try {
 
@@ -35,45 +31,37 @@ const createSaleService = async (saleData) => {
         // -------------------------
 
         if (!saleData.organization) {
-
             throw new Error(
                 "Organization is required"
             );
-
         }
 
         if (!saleData.customer) {
-
             throw new Error(
                 "Customer is required"
             );
-
         }
 
         if (
             !Array.isArray(saleData.items) ||
             saleData.items.length === 0
         ) {
-
             throw new Error(
                 "At least one sale item is required"
             );
-
         }
 
         // -------------------------
         // Invoice Number
         // -------------------------
 
-        const lastSale =
-            await Sale.findOne({
-                organization:
-                    saleData.organization
+        const lastSale = await Sale.findOne({
+            organization: saleData.organization
+        })
+            .sort({
+                createdAt: -1
             })
-                .sort({
-                    createdAt: -1
-                })
-                .session(session);
+            .session(session);
 
         let invoiceNumber = "SAL-1001";
 
@@ -89,11 +77,8 @@ const createSaleService = async (saleData) => {
 
             if (match) {
 
-                const lastNumber =
-                    Number(match[1]);
-
                 invoiceNumber =
-                    `SAL-${lastNumber + 1}`;
+                    `SAL-${Number(match[1]) + 1}`;
 
             }
 
@@ -103,19 +88,15 @@ const createSaleService = async (saleData) => {
             invoiceNumber;
 
         // -------------------------
-        // Check + Reduce Stock
+        // Validate + Reduce Stock
         // -------------------------
 
-        for (
-            const item
-            of saleData.items
-        ) {
+        for (const item of saleData.items) {
 
             const product =
-                await productRepository.getProductById(
-                    item.product,
-                    session
-                );
+                await Product.findById(
+                    item.product
+                ).session(session);
 
             if (!product) {
 
@@ -128,7 +109,7 @@ const createSaleService = async (saleData) => {
             const quantity =
                 Number(item.quantity);
 
-            if (quantity <= 0) {
+            if (!Number.isFinite(quantity) || quantity <= 0) {
 
                 throw new Error(
                     "Sale quantity must be greater than 0"
@@ -141,9 +122,7 @@ const createSaleService = async (saleData) => {
                     product.currentStock || 0
                 );
 
-            if (
-                currentStock < quantity
-            ) {
+            if (currentStock < quantity) {
 
                 throw new Error(
                     `Insufficient stock for product: ${product.name}`
@@ -151,11 +130,12 @@ const createSaleService = async (saleData) => {
 
             }
 
-            await productRepository.decreaseStock(
-                item.product,
-                quantity,
+            product.currentStock =
+                currentStock - quantity;
+
+            await product.save({
                 session
-            );
+            });
 
             await stockMovementRepository.createStockMovement(
                 {
@@ -265,7 +245,7 @@ const updateSaleService = async (
 ) => {
 
     // =================================================
-    // PAYMENT STATUS ONLY UPDATE
+    // PAYMENT STATUS ONLY
     // =================================================
 
     const isPaymentOnlyUpdate =
@@ -311,7 +291,7 @@ const updateSaleService = async (
         session.startTransaction();
 
         // -------------------------
-        // Get Old Sale
+        // Get old sale
         // -------------------------
 
         const oldSale =
@@ -341,7 +321,7 @@ const updateSaleService = async (
         }
 
         // -------------------------
-        // Restore Old Stock
+        // Restore old stock
         // -------------------------
 
         for (
@@ -349,16 +329,35 @@ const updateSaleService = async (
             of oldSale.items
         ) {
 
-            await productRepository.increaseStock(
-                oldItem.product,
-                Number(oldItem.quantity),
+            const product =
+                await Product.findById(
+                    oldItem.product
+                ).session(session);
+
+            if (!product) {
+
+                throw new Error(
+                    `Product not found: ${oldItem.product}`
+                );
+
+            }
+
+            product.currentStock =
+                Number(
+                    product.currentStock || 0
+                ) +
+                Number(
+                    oldItem.quantity || 0
+                );
+
+            await product.save({
                 session
-            );
+            });
 
         }
 
         // -------------------------
-        // Reduce New Stock
+        // Reduce new stock
         // -------------------------
 
         for (
@@ -367,10 +366,9 @@ const updateSaleService = async (
         ) {
 
             const product =
-                await productRepository.getProductById(
-                    newItem.product,
-                    session
-                );
+                await Product.findById(
+                    newItem.product
+                ).session(session);
 
             if (!product) {
 
@@ -383,7 +381,7 @@ const updateSaleService = async (
             const quantity =
                 Number(newItem.quantity);
 
-            if (quantity <= 0) {
+            if (!Number.isFinite(quantity) || quantity <= 0) {
 
                 throw new Error(
                     "Sale quantity must be greater than 0"
@@ -396,9 +394,7 @@ const updateSaleService = async (
                     product.currentStock || 0
                 );
 
-            if (
-                currentStock < quantity
-            ) {
+            if (currentStock < quantity) {
 
                 throw new Error(
                     `Insufficient stock for product: ${product.name}`
@@ -406,11 +402,12 @@ const updateSaleService = async (
 
             }
 
-            await productRepository.decreaseStock(
-                newItem.product,
-                quantity,
+            product.currentStock =
+                currentStock - quantity;
+
+            await product.save({
                 session
-            );
+            });
 
             await stockMovementRepository.createStockMovement(
                 {
@@ -434,7 +431,7 @@ const updateSaleService = async (
         }
 
         // -------------------------
-        // Update Sale
+        // Update sale
         // -------------------------
 
         const updatedSale =
@@ -494,10 +491,6 @@ const deleteSaleService = async (
 
         session.startTransaction();
 
-        // -------------------------
-        // Get Sale
-        // -------------------------
-
         const sale =
             await getSaleById(
                 id,
@@ -514,7 +507,7 @@ const deleteSaleService = async (
         }
 
         // -------------------------
-        // Restore Stock
+        // Restore stock
         // -------------------------
 
         for (
@@ -522,16 +515,35 @@ const deleteSaleService = async (
             of sale.items
         ) {
 
-            await productRepository.increaseStock(
-                item.product,
-                Number(item.quantity),
+            const product =
+                await Product.findById(
+                    item.product
+                ).session(session);
+
+            if (!product) {
+
+                throw new Error(
+                    `Product not found: ${item.product}`
+                );
+
+            }
+
+            product.currentStock =
+                Number(
+                    product.currentStock || 0
+                ) +
+                Number(
+                    item.quantity || 0
+                );
+
+            await product.save({
                 session
-            );
+            });
 
         }
 
         // -------------------------
-        // Delete Sale
+        // Delete sale
         // -------------------------
 
         await deleteSale(
