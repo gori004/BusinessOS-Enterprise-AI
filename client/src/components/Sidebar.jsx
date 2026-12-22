@@ -14,7 +14,7 @@ import {
     X
 } from "lucide-react";
 
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 const navGroups = [
     {
@@ -73,6 +73,7 @@ const isItemActive = (item, pathname) => {
 };
 
 const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
+    const { pathname } = useLocation();
 
     return (
         <aside
@@ -113,11 +114,8 @@ const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
                                         key={item.path}
                                         to={item.path}
                                         end={item.path === "/" || item.exact}
-                                        isActive={(_, location) =>
-                                            isItemActive(item, location.pathname)
-                                        }
-                                        className={({ isActive }) =>
-                                            `app-sidebar__link${isActive ? " app-sidebar__link--active" : ""}`
+                                        className={() =>
+                                            `app-sidebar__link${isItemActive(item, pathname) ? " app-sidebar__link--active" : ""}`
                                         }
                                         onClick={onClose}
                                     >

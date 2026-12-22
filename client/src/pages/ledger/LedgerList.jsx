@@ -1,4 +1,12 @@
 import { useEffect, useState } from "react";
+import {
+    ArrowDownLeft,
+    ArrowUpRight,
+    BookOpen,
+    RefreshCw,
+    Search,
+    X
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 import {
@@ -97,9 +105,11 @@ const LedgerList = () => {
     if (loading) {
 
         return (
-            <div style={styles.loadingPage}>
+            <div className="ledger-page ledger-page--loading" style={styles.loadingPage}>
 
-                <div style={styles.spinner}></div>
+                <style>{responsiveStyles}</style>
+
+                <div className="ledger-page__spinner" style={styles.spinner} aria-hidden="true"></div>
 
                 <h3 style={styles.loadingTitle}>
                     Loading Ledger...
@@ -116,23 +126,25 @@ const LedgerList = () => {
 
     return (
 
-        <div style={styles.page}>
+        <div className="ledger-page" style={styles.page}>
+
+            <style>{responsiveStyles}</style>
 
             {/* HEADER */}
 
-            <div style={styles.header}>
+            <div className="ledger-page__header" style={styles.header}>
 
                 <div>
 
-                    <div style={styles.eyebrow}>
+                    <div className="ledger-page__eyebrow" style={styles.eyebrow}>
                         FINANCE MANAGEMENT
                     </div>
 
-                    <h1 style={styles.title}>
+                    <h1 className="ledger-page__title" style={styles.title}>
                         Ledger
                     </h1>
 
-                    <p style={styles.subtitle}>
+                    <p className="ledger-page__subtitle" style={styles.subtitle}>
                         View your organization's financial transaction history.
                     </p>
 
@@ -141,9 +153,11 @@ const LedgerList = () => {
                 <button
                     type="button"
                     onClick={loadLedger}
+                    className="ledger-page__utility-action"
                     style={styles.refreshButton}
                 >
-                    ↻ Refresh
+                    <RefreshCw size={15} aria-hidden="true" />
+                    <span>Refresh</span>
                 </button>
 
             </div>
@@ -151,39 +165,39 @@ const LedgerList = () => {
 
             {/* SUMMARY CARDS */}
 
-            <div style={styles.summaryGrid}>
+            <div className="ledger-page__summary-grid" style={styles.summaryGrid}>
 
-                <div style={styles.summaryCard}>
+                <div className="ledger-page__summary-card" style={styles.summaryCard}>
 
-                    <div style={styles.summaryLabel}>
+                    <div className="ledger-page__summary-label" style={styles.summaryLabel}>
                         TOTAL ENTRIES
                     </div>
 
-                    <div style={styles.summaryValue}>
+                    <div className="ledger-page__summary-value" style={styles.summaryValue}>
                         {entries.length}
                     </div>
 
                 </div>
 
-                <div style={styles.summaryCard}>
+                <div className="ledger-page__summary-card" style={styles.summaryCard}>
 
-                    <div style={styles.summaryLabel}>
+                    <div className="ledger-page__summary-label" style={styles.summaryLabel}>
                         TOTAL AMOUNT
                     </div>
 
-                    <div style={styles.summaryValue}>
+                    <div className="ledger-page__summary-value" style={styles.summaryValue}>
                         {money(totalAmount)}
                     </div>
 
                 </div>
 
-                <div style={styles.summaryCard}>
+                <div className="ledger-page__summary-card" style={styles.summaryCard}>
 
-                    <div style={styles.summaryLabel}>
+                    <div className="ledger-page__summary-label" style={styles.summaryLabel}>
                         FILTERED
                     </div>
 
-                    <div style={styles.summaryValue}>
+                    <div className="ledger-page__summary-value" style={styles.summaryValue}>
                         {filteredEntries.length}
                     </div>
 
@@ -194,25 +208,37 @@ const LedgerList = () => {
 
             {/* TOOLBAR */}
 
-            <div style={styles.toolbar}>
+            <div className="ledger-page__toolbar" style={styles.toolbar}>
 
-                <div style={styles.searchWrapper}>
+                <div className="ledger-page__search" style={styles.searchWrapper}>
 
-                    <span style={styles.searchIcon}>
-                        ⌕
-                    </span>
+                    <Search size={18} aria-hidden="true" className="ledger-page__search-icon" />
 
                     <input
                         type="text"
                         placeholder="Search type, description or reference..."
+                        aria-label="Search ledger by type, description, or reference"
                         value={search}
                         onChange={(e) =>
                             setSearch(
                                 e.target.value
                             )
                         }
+                        className="ledger-page__search-input"
                         style={styles.searchInput}
                     />
+
+                    {search && (
+                        <button
+                            type="button"
+                            className="ledger-page__clear-search"
+                            onClick={() => setSearch("")}
+                            aria-label="Clear ledger search"
+                            title="Clear search"
+                        >
+                            <X size={16} aria-hidden="true" />
+                        </button>
+                    )}
 
                 </div>
 
@@ -223,6 +249,8 @@ const LedgerList = () => {
                             e.target.value
                         )
                     }
+                    className="ledger-page__filter"
+                    aria-label="Filter ledger by entry type"
                     style={styles.filterSelect}
                 >
 
@@ -254,8 +282,11 @@ const LedgerList = () => {
 
                 </select>
 
-                <div style={styles.countBox}>
-                    {filteredEntries.length} Entries
+                <div className="ledger-page__count" style={styles.countBox} aria-live="polite">
+                    <BookOpen size={16} aria-hidden="true" />
+                    <span>
+                        <strong>{filteredEntries.length}</strong> entries
+                    </span>
                 </div>
 
             </div>
@@ -263,11 +294,15 @@ const LedgerList = () => {
 
             {/* TABLE */}
 
-            <div style={styles.tableCard}>
+            <div className="ledger-page__table-card" style={styles.tableCard}>
 
-                <div style={styles.tableWrapper}>
+                <div className="ledger-page__table-wrapper" style={styles.tableWrapper}>
 
-                    <table style={styles.table}>
+                    <table className="ledger-table" style={styles.table}>
+
+                        <caption className="ledger-page__sr-only">
+                            Ledger entry type, amount, description, reference, and date
+                        </caption>
 
                         <thead>
 
@@ -328,6 +363,7 @@ const LedgerList = () => {
                                                 key={
                                                     entry._id
                                                 }
+                                                className="ledger-table__row"
                                                 style={
                                                     styles.tr
                                                 }
@@ -335,7 +371,7 @@ const LedgerList = () => {
 
                                                 {/* TYPE */}
 
-                                                <td style={styles.td}>
+                                                <td data-label="Type" style={styles.td}>
 
                                                     <span
                                                         style={{
@@ -361,6 +397,8 @@ const LedgerList = () => {
                                                 {/* AMOUNT */}
 
                                                 <td
+                                                    data-label={isOut ? "Debit" : "Credit"}
+                                                    className="ledger-table__amount-cell"
                                                     style={{
                                                         ...styles.td,
                                                         color:
@@ -370,18 +408,24 @@ const LedgerList = () => {
                                                         fontWeight: 900
                                                     }}
                                                 >
-                                                    {isOut
-                                                        ? "-"
-                                                        : "+"}{" "}
-                                                    {money(
-                                                        entry.amount
-                                                    )}
+                                                    <span className="ledger-table__amount">
+                                                        <span className="ledger-table__direction">
+                                                            {isOut
+                                                                ? <ArrowDownLeft size={14} aria-hidden="true" />
+                                                                : <ArrowUpRight size={14} aria-hidden="true" />}
+                                                            {isOut ? "Debit" : "Credit"}
+                                                        </span>
+                                                        <strong>
+                                                            {isOut ? "− " : "+ "}
+                                                            {money(entry.amount)}
+                                                        </strong>
+                                                    </span>
                                                 </td>
 
 
                                                 {/* DESCRIPTION */}
 
-                                                <td style={styles.td}>
+                                                <td data-label="Description" style={styles.td}>
 
                                                     <div
                                                         style={
@@ -399,7 +443,7 @@ const LedgerList = () => {
 
                                                 {/* REFERENCE */}
 
-                                                <td style={styles.td}>
+                                                <td data-label="Reference" style={styles.td}>
 
                                                     <span
                                                         style={
@@ -417,7 +461,7 @@ const LedgerList = () => {
 
                                                 {/* DATE */}
 
-                                                <td style={styles.td}>
+                                                <td data-label="Date" style={styles.td}>
 
                                                     {
                                                         entry.createdAt
@@ -440,21 +484,18 @@ const LedgerList = () => {
 
                             ) : (
 
-                                <tr>
+                                <tr className="ledger-table__empty-row">
 
                                     <td
                                         colSpan="5"
+                                        className="ledger-page__empty-state"
                                         style={
                                             styles.emptyState
                                         }
                                     >
 
-                                        <div
-                                            style={
-                                                styles.emptyIcon
-                                            }
-                                        >
-                                            📒
+                                        <div className="ledger-page__empty-icon" style={styles.emptyIcon}>
+                                            <BookOpen size={26} aria-hidden="true" />
                                         </div>
 
                                         <div
@@ -773,5 +814,338 @@ const styles = {
     }
 
 };
+
+const responsiveStyles = `
+    .ledger-page,
+    .ledger-page * {
+        box-sizing: border-box;
+    }
+
+    .ledger-page {
+        color: #172b4d;
+        background: #f3f6fa !important;
+        padding: 28px 32px !important;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .ledger-page__eyebrow {
+        color: #1769aa !important;
+        font-size: 10px !important;
+        font-weight: 750 !important;
+        letter-spacing: 0.08em !important;
+    }
+
+    .ledger-page__title {
+        color: #172b4d !important;
+        font-size: 30px !important;
+        font-weight: 750 !important;
+    }
+
+    .ledger-page__subtitle {
+        color: #607089 !important;
+        font-size: 13px !important;
+    }
+
+    .ledger-page__utility-action {
+        display: inline-flex;
+        min-height: 38px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 6px !important;
+        font-size: 13px;
+        font-weight: 600 !important;
+        transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .ledger-page__utility-action:hover {
+        border-color: #b8c8d8 !important;
+        background: #f7f9fc !important;
+    }
+
+    .ledger-page__summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+    }
+
+    .ledger-page__summary-card {
+        border: 1px solid #dce3ec !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(23, 43, 77, 0.04) !important;
+    }
+
+    .ledger-page__summary-card:first-child .ledger-page__summary-value {
+        color: #1769aa;
+    }
+
+    .ledger-page__summary-label {
+        color: #718198 !important;
+        font-size: 10px !important;
+        letter-spacing: 0.06em !important;
+    }
+
+    .ledger-page__summary-value {
+        color: #172b4d !important;
+        font-size: 23px !important;
+        font-weight: 750 !important;
+    }
+
+    .ledger-page__search-input:focus,
+    .ledger-page__filter:focus-visible {
+        border-color: #4c9de0 !important;
+        box-shadow: 0 0 0 3px rgba(76, 157, 224, 0.15);
+    }
+
+    .ledger-page__search-icon {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        transform: translateY(-50%);
+        color: #788ba2;
+        pointer-events: none;
+    }
+
+    .ledger-page__clear-search {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        display: inline-flex;
+        width: 30px;
+        height: 30px;
+        align-items: center;
+        justify-content: center;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 5px;
+        color: #607089;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .ledger-page__clear-search:hover {
+        color: #172b4d;
+        background: #edf2f7;
+    }
+
+    .ledger-page__count {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ledger-page__table-card {
+        border: 1px solid #dce3ec !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(23, 43, 77, 0.045) !important;
+    }
+
+    .ledger-page__table-card th {
+        padding: 12px 14px;
+        background: #f7f9fc !important;
+        color: #63748a !important;
+        font-size: 10px !important;
+        font-weight: 750 !important;
+        letter-spacing: 0.06em !important;
+    }
+
+    .ledger-page__table-card td {
+        padding: 14px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .ledger-table__row {
+        transition: background-color 120ms ease;
+    }
+
+    .ledger-table__row:hover {
+        background: #f8fbfe;
+    }
+
+    .ledger-table__amount {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        white-space: nowrap;
+    }
+
+    .ledger-table__direction {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #718198;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .ledger-page__sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+    }
+
+    .ledger-page__empty-icon {
+        display: inline-grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        color: #1769aa;
+        background: #eaf3fa;
+    }
+
+    .ledger-page__spinner {
+        animation: ledger-spin 0.9s linear infinite;
+    }
+
+    @keyframes ledger-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 900px) {
+        .ledger-page__summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .ledger-page {
+            padding: 22px 16px !important;
+        }
+
+        .ledger-page__header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 22px !important;
+        }
+
+        .ledger-page__header .ledger-page__utility-action {
+            width: 100%;
+        }
+
+        .ledger-page__summary-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        .ledger-page__toolbar {
+            align-items: stretch !important;
+            flex-direction: column;
+            gap: 10px !important;
+        }
+
+        .ledger-page__search {
+            max-width: none !important;
+            min-width: 0 !important;
+            width: 100%;
+        }
+
+        .ledger-page__filter {
+            width: 100%;
+        }
+
+        .ledger-page__count {
+            min-height: 38px;
+        }
+
+        .ledger-table {
+            min-width: 0 !important;
+        }
+
+        .ledger-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .ledger-table tbody tr.ledger-table__row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 0 14px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        .ledger-table tbody tr.ledger-table__row td {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 0 !important;
+            text-align: right;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .ledger-table tbody tr.ledger-table__row td[data-label]::before {
+            flex: 0 0 auto;
+            color: #718198;
+            content: attr(data-label);
+            font-size: 10px;
+            font-weight: 650;
+            text-align: left;
+        }
+
+        .ledger-table tbody tr.ledger-table__row td[data-label="Description"] {
+            grid-column: 1 / -1;
+            text-align: left;
+        }
+
+        .ledger-table tbody tr.ledger-table__row td[data-label="Debit"],
+        .ledger-table tbody tr.ledger-table__row td[data-label="Credit"] {
+            align-items: flex-end;
+        }
+
+        .ledger-table tbody tr.ledger-table__row td[data-label="Debit"]::before,
+        .ledger-table tbody tr.ledger-table__row td[data-label="Credit"]::before {
+            content: "Amount";
+        }
+
+        .ledger-table tbody tr.ledger-table__row td[data-label="Reference"] {
+            grid-column: 1 / -1;
+        }
+
+        .ledger-table tbody tr.ledger-table__row td[data-label="Date"] {
+            grid-column: 1 / -1;
+        }
+
+        .ledger-table tbody tr.ledger-table__empty-row,
+        .ledger-table tbody tr.ledger-table__empty-row td {
+            display: block;
+            width: 100%;
+        }
+
+        .ledger-page__empty-state {
+            padding: 42px 18px !important;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .ledger-table tbody tr.ledger-table__row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ledger-page *,
+        .ledger-page *::before,
+        .ledger-page *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+`;
 
 export default LedgerList;
