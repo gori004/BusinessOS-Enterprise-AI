@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+    Package,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    X
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 import {
@@ -119,9 +127,11 @@ const ProductList = () => {
     if (loading) {
 
         return (
-            <div style={styles.loadingPage}>
+            <div className="products-page products-page--loading" style={styles.loadingPage}>
 
-                <div style={styles.spinner}></div>
+                <style>{responsiveStyles}</style>
+
+                <div className="products-page__spinner" style={styles.spinner} aria-hidden="true"></div>
 
                 <h3 style={styles.loadingTitle}>
                     Loading Products...
@@ -138,13 +148,15 @@ const ProductList = () => {
 
     return (
 
-        <div style={styles.page}>
+        <div className="products-page" style={styles.page}>
+
+            <style>{responsiveStyles}</style>
 
             {/* =========================
                 HEADER
             ========================= */}
 
-            <div style={styles.header}>
+            <div className="products-page__header" style={styles.header}>
 
                 <div>
 
@@ -164,16 +176,10 @@ const ProductList = () => {
 
                 <Link
                     to="/products/add"
-                    style={{
-                        textDecoration: "none"
-                    }}
+                    className="products-page__primary-action"
                 >
-                    <button
-                        type="button"
-                        style={styles.addButton}
-                    >
-                        + Add Product
-                    </button>
+                    <Plus size={17} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Add Product</span>
                 </Link>
 
             </div>
@@ -183,28 +189,48 @@ const ProductList = () => {
                 TOOLBAR
             ========================= */}
 
-            <div style={styles.toolbar}>
+            <div className="products-page__toolbar" style={styles.toolbar}>
 
-                <div style={styles.searchWrapper}>
+                <div className="products-page__search" style={styles.searchWrapper}>
 
-                    <span style={styles.searchIcon}>
-                        ⌕
-                    </span>
+                    <Search
+                        size={18}
+                        aria-hidden="true"
+                        className="products-page__search-icon"
+                    />
 
                     <input
                         type="text"
                         placeholder="Search by product, SKU or category..."
+                        aria-label="Search products by name, SKU or category"
                         value={search}
                         onChange={(e) =>
                             setSearch(e.target.value)
                         }
+                        className="products-page__search-input"
                         style={styles.searchInput}
                     />
 
+                    {search && (
+                        <button
+                            type="button"
+                            className="products-page__clear-search"
+                            onClick={() => setSearch("")}
+                            aria-label="Clear product search"
+                            title="Clear search"
+                        >
+                            <X size={16} aria-hidden="true" />
+                        </button>
+                    )}
+
                 </div>
 
-                <div style={styles.countBox}>
-                    {filteredProducts.length} Products
+                <div className="products-page__count" style={styles.countBox} aria-live="polite">
+                    <Package size={16} aria-hidden="true" />
+                    <span>
+                        <strong>{filteredProducts.length}</strong>
+                        {filteredProducts.length === 1 ? " product" : " products"}
+                    </span>
                 </div>
 
             </div>
@@ -214,11 +240,15 @@ const ProductList = () => {
                 TABLE
             ========================= */}
 
-            <div style={styles.tableCard}>
+            <div className="products-page__table-card" style={styles.tableCard}>
 
                 <div style={styles.tableWrapper}>
 
-                    <table style={styles.table}>
+                    <table className="products-table" style={styles.table}>
+
+                        <caption className="products-page__sr-only">
+                            Product inventory, pricing, stock and available actions
+                        </caption>
 
                         <thead>
 
@@ -280,11 +310,12 @@ const ProductList = () => {
 
                                             <tr
                                                 key={product._id}
+                                                className="products-row"
                                                 style={styles.tr}
                                             >
 
                                                 {/* Product */}
-                                                <td style={styles.td}>
+                                                <td className="products-table__product" style={styles.td}>
 
                                                     <div style={styles.productCell}>
 
@@ -325,12 +356,11 @@ const ProductList = () => {
                                                 </td>
 
                                                 {/* SKU */}
-                                                <td style={styles.td}>
+                                                <td data-label="SKU" style={styles.td}>
 
                                                     <span
-                                                        style={
-                                                            styles.skuBadge
-                                                        }
+                                                        className="products-table__sku"
+                                                        style={styles.skuBadge}
                                                     >
                                                         {product.sku ||
                                                             "N/A"}
@@ -339,12 +369,11 @@ const ProductList = () => {
                                                 </td>
 
                                                 {/* Category */}
-                                                <td style={styles.td}>
+                                                <td data-label="Category" style={styles.td}>
 
                                                     <span
-                                                        style={
-                                                            styles.categoryBadge
-                                                        }
+                                                        className="products-table__category"
+                                                        style={styles.categoryBadge}
                                                     >
                                                         {product.category ||
                                                             "General"}
@@ -354,10 +383,11 @@ const ProductList = () => {
 
                                                 {/* Purchase */}
                                                 <td
+                                                    data-label="Purchase Price"
                                                     style={{
                                                         ...styles.td,
-                                                        fontWeight: 800,
-                                                        color: "#334155"
+                                                        fontWeight: 650,
+                                                        color: "#526581"
                                                     }}
                                                 >
                                                     {formatMoney(
@@ -367,10 +397,11 @@ const ProductList = () => {
 
                                                 {/* Selling */}
                                                 <td
+                                                    data-label="Selling Price"
                                                     style={{
                                                         ...styles.td,
-                                                        fontWeight: 900,
-                                                        color: "#0f172a"
+                                                        fontWeight: 700,
+                                                        color: "#172b4d"
                                                     }}
                                                 >
                                                     {formatMoney(
@@ -379,9 +410,10 @@ const ProductList = () => {
                                                 </td>
 
                                                 {/* Stock */}
-                                                <td style={styles.td}>
+                                                <td data-label="Stock" style={styles.td}>
 
                                                     <span
+                                                        className="products-table__stock"
                                                         style={{
                                                             ...styles.stockBadge,
 
@@ -404,6 +436,7 @@ const ProductList = () => {
 
                                                 {/* Actions */}
                                                 <td
+                                                    data-label="Actions"
                                                     style={{
                                                         ...styles.td,
                                                         textAlign: "right"
@@ -418,35 +451,25 @@ const ProductList = () => {
 
                                                         <Link
                                                             to={`/products/edit/${product._id}`}
-                                                            style={{
-                                                                textDecoration:
-                                                                    "none"
-                                                            }}
+                                                            className="products-page__row-action products-page__row-action--edit"
+                                                            aria-label={`Edit ${product.name || "product"}`}
                                                         >
-
-                                                            <button
-                                                                type="button"
-                                                                style={
-                                                                    styles.editButton
-                                                                }
-                                                            >
-                                                                Edit
-                                                            </button>
-
+                                                            <Pencil size={14} aria-hidden="true" />
+                                                            <span>Edit</span>
                                                         </Link>
 
                                                         <button
                                                             type="button"
+                                                            className="products-page__row-action products-page__row-action--delete"
                                                             onClick={() =>
                                                                 handleDelete(
                                                                     product._id
                                                                 )
                                                             }
-                                                            style={
-                                                                styles.deleteButton
-                                                            }
+                                                            aria-label={`Delete ${product.name || "product"}`}
                                                         >
-                                                            Delete
+                                                            <Trash2 size={14} aria-hidden="true" />
+                                                            <span>Delete</span>
                                                         </button>
 
                                                     </div>
@@ -462,19 +485,16 @@ const ProductList = () => {
 
                             ) : (
 
-                                <tr>
+                                    <tr className="products-empty-row">
 
                                     <td
                                         colSpan="7"
+                                        className="products-page__empty-state"
                                         style={styles.emptyState}
                                     >
 
-                                        <div
-                                            style={
-                                                styles.emptyIcon
-                                            }
-                                        >
-                                            📦
+                                        <div className="products-page__empty-icon" style={styles.emptyIcon}>
+                                            <Package size={26} aria-hidden="true" />
                                         </div>
 
                                         <div
@@ -496,18 +516,10 @@ const ProductList = () => {
 
                                         <Link
                                             to="/products/add"
-                                            style={{
-                                                textDecoration:
-                                                    "none"
-                                            }}
+                                            className="products-page__empty-action"
                                         >
-                                            <button
-                                                style={
-                                                    styles.emptyButton
-                                                }
-                                            >
-                                                + Add Product
-                                            </button>
+                                            <Plus size={16} aria-hidden="true" />
+                                            <span>Add Product</span>
                                         </Link>
 
                                     </td>
@@ -530,12 +542,299 @@ const ProductList = () => {
 
 };
 
+const responsiveStyles = `
+    .products-page,
+    .products-page * {
+        box-sizing: border-box;
+    }
+
+    .products-page {
+        color: #172b4d;
+        background: #f3f6fa;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .products-page__primary-action,
+    .products-page__empty-action {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 15px;
+        border: 1px solid #1769aa;
+        border-radius: 6px;
+        color: #ffffff;
+        background: #1769aa;
+        box-shadow: 0 2px 5px rgba(23, 105, 170, 0.15);
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: background-color 140ms ease, box-shadow 140ms ease;
+        white-space: nowrap;
+    }
+
+    .products-page__primary-action:hover,
+    .products-page__empty-action:hover {
+        background: #125687;
+        box-shadow: 0 3px 8px rgba(23, 105, 170, 0.2);
+    }
+
+    .products-page__search-input:focus {
+        border-color: #4c9de0 !important;
+        box-shadow: 0 0 0 3px rgba(76, 157, 224, 0.15);
+    }
+
+    .products-page__search-icon {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        transform: translateY(-50%);
+        color: #788ba2;
+        pointer-events: none;
+    }
+
+    .products-page__clear-search,
+    .products-page__row-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .products-page__clear-search {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 30px;
+        height: 30px;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 5px;
+        color: #607089;
+        background: transparent;
+    }
+
+    .products-page__clear-search:hover {
+        color: #172b4d;
+        background: #edf2f7;
+    }
+
+    .products-page__row-action {
+        min-height: 32px;
+        padding: 0 9px;
+        border: 1px solid #dce3ec;
+        border-radius: 5px;
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .products-page__row-action--edit {
+        color: #1769aa;
+    }
+
+    .products-page__row-action--edit:hover {
+        border-color: #b8d3e8;
+        background: #f2f8fc;
+    }
+
+    .products-page__row-action--delete {
+        color: #a83232;
+    }
+
+    .products-page__row-action--delete:hover {
+        border-color: #e8c2c2;
+        background: #fff7f7;
+    }
+
+    .products-page__table-card {
+        box-shadow: 0 2px 8px rgba(23, 43, 77, 0.045);
+    }
+
+    .products-row {
+        transition: background-color 120ms ease;
+    }
+
+    .products-row:hover {
+        background: #f8fbfe;
+    }
+
+    .products-table__sku {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    .products-table__category {
+        border: 1px solid #d8e8f5;
+    }
+
+    .products-table__stock {
+        min-width: 38px;
+        text-align: center;
+    }
+
+    .products-page__empty-icon {
+        display: inline-grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 50%;
+        color: #1769aa;
+        background: #eaf3fa;
+    }
+
+    .products-page__sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+    }
+
+    .products-page__spinner {
+        animation: products-spin 0.9s linear infinite;
+    }
+
+    @keyframes products-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 900px) {
+        .products-page__table-card {
+            border-radius: 7px !important;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .products-page {
+            padding: 22px 16px !important;
+        }
+
+        .products-page__header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 16px !important;
+            margin-bottom: 22px !important;
+        }
+
+        .products-page__primary-action {
+            width: 100%;
+        }
+
+        .products-page__toolbar {
+            align-items: stretch !important;
+            flex-direction: column;
+            gap: 10px !important;
+        }
+
+        .products-page__search {
+            max-width: none !important;
+            min-width: 0 !important;
+            width: 100%;
+        }
+
+        .products-page__count {
+            justify-content: flex-start;
+            min-height: 38px;
+        }
+
+        .products-table {
+            min-width: 0 !important;
+        }
+
+        .products-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .products-table tbody tr.products-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 0 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        .products-table tbody tr.products-row td {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 0 !important;
+            text-align: right;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .products-table tbody tr.products-row td.products-table__product {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+            padding-top: 0 !important;
+            text-align: left;
+        }
+
+        .products-table tbody tr.products-row td[data-label]::before {
+            flex: 0 0 auto;
+            color: #718198;
+            content: attr(data-label);
+            font-size: 10px;
+            font-weight: 650;
+            text-align: left;
+        }
+
+        .products-table tbody tr.products-row td[data-label="Actions"] {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+            padding-bottom: 0 !important;
+        }
+
+        .products-table tbody tr.products-empty-row,
+        .products-table tbody tr.products-empty-row td {
+            display: block;
+            width: 100%;
+        }
+
+        .products-page__empty-state {
+            padding: 42px 18px !important;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .products-table tbody tr.products-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .products-table tbody tr.products-row td[data-label="Actions"] {
+            grid-column: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .products-page *,
+        .products-page *::before,
+        .products-page *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+`;
+
 const styles = {
 
     page: {
-        minHeight: "100vh",
-        background: "#f8fafc",
-        padding: "32px"
+        minHeight: "100%",
+        background: "#f3f6fa",
+        padding: "28px 32px"
     },
 
     loadingPage: {
@@ -544,28 +843,28 @@ const styles = {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f8fafc"
+        background: "#f3f6fa"
     },
 
     spinner: {
         width: "36px",
         height: "36px",
         borderRadius: "50%",
-        border: "4px solid #dbeafe",
-        borderTopColor: "#2563eb"
+        border: "4px solid #dce8f3",
+        borderTopColor: "#1769aa"
     },
 
     loadingTitle: {
         marginTop: "15px",
         marginBottom: "5px",
-        fontSize: "20px",
-        fontWeight: 900,
-        color: "#0f172a"
+        fontSize: "18px",
+        fontWeight: 750,
+        color: "#172b4d"
     },
 
     loadingText: {
         margin: 0,
-        color: "#64748b"
+        color: "#607089"
     },
 
     header: {
@@ -573,94 +872,79 @@ const styles = {
         justifyContent: "space-between",
         alignItems: "center",
         gap: "20px",
-        marginBottom: "25px"
+        marginBottom: "24px"
     },
 
     eyebrow: {
-        fontSize: "11px",
-        fontWeight: 900,
-        letterSpacing: "1.5px",
-        color: "#2563eb",
-        marginBottom: "7px"
+        fontSize: "10px",
+        fontWeight: 750,
+        letterSpacing: "0.08em",
+        color: "#1769aa",
+        marginBottom: "6px"
     },
 
     title: {
         margin: 0,
-        color: "#0f172a",
-        fontSize: "32px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "30px",
+        lineHeight: 1.2,
+        fontWeight: 750
     },
 
     subtitle: {
-        margin: "8px 0 0",
-        color: "#64748b",
-        fontSize: "14px"
-    },
-
-    addButton: {
-        border: "none",
-        borderRadius: "10px",
-        background: "#2563eb",
-        color: "#ffffff",
-        padding: "12px 18px",
-        fontWeight: 900,
-        cursor: "pointer",
-        boxShadow: "0 8px 18px rgba(37,99,235,0.2)"
+        margin: "7px 0 0",
+        color: "#607089",
+        fontSize: "13px"
     },
 
     toolbar: {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        gap: "15px",
-        marginBottom: "18px",
+        gap: "14px",
+        marginBottom: "14px",
         flexWrap: "wrap"
     },
 
     searchWrapper: {
         flex: 1,
         minWidth: "280px",
-        maxWidth: "600px",
+        maxWidth: "560px",
         position: "relative"
-    },
-
-    searchIcon: {
-        position: "absolute",
-        left: "14px",
-        top: "50%",
-        transform: "translateY(-50%)",
-        color: "#64748b",
-        fontSize: "20px"
     },
 
     searchInput: {
         width: "100%",
         boxSizing: "border-box",
-        padding: "13px 16px 13px 43px",
-        border: "1px solid #dbe3ef",
-        borderRadius: "11px",
+        padding: "10px 42px 10px 40px",
+        border: "1px solid #dce3ec",
+        borderRadius: "6px",
         background: "#ffffff",
         outline: "none",
-        fontSize: "14px",
-        color: "#0f172a"
+        fontSize: "13px",
+        lineHeight: 1.5,
+        color: "#172b4d"
     },
 
     countBox: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "8px",
+        minHeight: "40px",
+        padding: "0 12px",
+        border: "1px solid #dce3ec",
+        borderRadius: "6px",
+        color: "#526581",
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "10px",
-        padding: "11px 15px",
-        fontSize: "13px",
-        fontWeight: 800,
-        color: "#475569"
+        fontSize: "12px",
+        fontWeight: 550
     },
 
     tableCard: {
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "18px",
-        overflow: "hidden",
-        boxShadow: "0 8px 24px rgba(15,23,42,0.05)"
+        border: "1px solid #dce3ec",
+        borderRadius: "8px",
+        overflow: "hidden"
     },
 
     tableWrapper: {
@@ -676,142 +960,113 @@ const styles = {
     },
 
     th: {
-        padding: "15px 18px",
+        padding: "12px 14px",
         textAlign: "left",
-        background: "#f8fafc",
-        color: "#475569",
-        fontSize: "11px",
-        fontWeight: 900,
+        background: "#f7f9fc",
+        color: "#63748a",
+        fontSize: "10px",
+        fontWeight: 750,
         textTransform: "uppercase",
-        letterSpacing: "0.6px",
-        borderBottom: "1px solid #e2e8f0"
+        letterSpacing: "0.06em",
+        borderBottom: "1px solid #e4eaf1"
     },
 
     tr: {
-        borderBottom: "1px solid #eef2f7"
+        borderBottom: "1px solid #edf1f6"
     },
 
     td: {
-        padding: "16px 18px",
-        color: "#334155",
+        padding: "14px 14px",
+        color: "#526581",
         verticalAlign: "middle"
     },
 
     productCell: {
         display: "flex",
         alignItems: "center",
-        gap: "12px"
+        gap: "11px"
     },
 
     productIcon: {
-        width: "40px",
-        height: "40px",
-        borderRadius: "10px",
-        background: "#dbeafe",
-        color: "#1d4ed8",
+        width: "38px",
+        height: "38px",
+        borderRadius: "8px",
+        background: "#eaf3fa",
+        color: "#1769aa",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontWeight: 900,
-        fontSize: "16px"
+        fontWeight: 750,
+        fontSize: "15px",
+        flexShrink: 0
     },
 
     productName: {
-        fontWeight: 900,
-        color: "#0f172a"
+        fontWeight: 650,
+        color: "#172b4d"
     },
 
     productMeta: {
-        marginTop: "3px",
+        marginTop: "2px",
         fontSize: "11px",
-        color: "#94a3b8"
+        color: "#8493a7"
     },
 
     skuBadge: {
         display: "inline-block",
-        background: "#f1f5f9",
-        color: "#334155",
-        borderRadius: "7px",
-        padding: "5px 8px",
+        background: "#f4f7fa",
+        color: "#465a73",
+        border: "1px solid #e4eaf1",
+        borderRadius: "4px",
+        padding: "4px 7px",
         fontSize: "11px",
-        fontWeight: 800
+        fontWeight: 600
     },
 
     categoryBadge: {
         display: "inline-block",
-        background: "#eff6ff",
-        color: "#1d4ed8",
-        borderRadius: "7px",
-        padding: "5px 8px",
+        background: "#f2f8fc",
+        color: "#1769aa",
+        borderRadius: "4px",
+        padding: "4px 8px",
         fontSize: "11px",
-        fontWeight: 800
+        fontWeight: 650
     },
 
     stockBadge: {
         display: "inline-block",
-        borderRadius: "999px",
-        padding: "5px 10px",
+        minWidth: "38px",
+        borderRadius: "4px",
+        padding: "4px 8px",
         fontSize: "11px",
-        fontWeight: 900
+        fontWeight: 700
     },
 
     actionGroup: {
         display: "flex",
         justifyContent: "flex-end",
-        gap: "8px"
-    },
-
-    editButton: {
-        border: "1px solid #bfdbfe",
-        background: "#eff6ff",
-        color: "#1d4ed8",
-        borderRadius: "8px",
-        padding: "7px 11px",
-        fontWeight: 800,
-        cursor: "pointer"
-    },
-
-    deleteButton: {
-        border: "1px solid #fecaca",
-        background: "#fef2f2",
-        color: "#b91c1c",
-        borderRadius: "8px",
-        padding: "7px 11px",
-        fontWeight: 800,
-        cursor: "pointer"
+        gap: "6px"
     },
 
     emptyState: {
-        padding: "65px 20px",
+        padding: "54px 20px",
         textAlign: "center",
-        color: "#64748b"
+        color: "#607089"
     },
 
     emptyIcon: {
-        fontSize: "42px",
-        marginBottom: "10px"
+        margin: "0 auto 12px"
     },
 
     emptyTitle: {
-        fontSize: "18px",
-        fontWeight: 900,
-        color: "#0f172a"
+        fontSize: "17px",
+        fontWeight: 700,
+        color: "#172b4d"
     },
 
     emptyText: {
         marginTop: "6px",
         fontSize: "13px"
-    },
-
-    emptyButton: {
-        marginTop: "18px",
-        border: "none",
-        background: "#2563eb",
-        color: "#ffffff",
-        borderRadius: "9px",
-        padding: "10px 15px",
-        fontWeight: 800,
-        cursor: "pointer"
     }
 
 };
