@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+    Mail,
+    Pencil,
+    Phone,
+    Plus,
+    Search,
+    Trash2,
+    UserRound,
+    UsersRound,
+    X
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 import {
@@ -112,9 +123,11 @@ const CustomerList = () => {
     if (loading) {
 
         return (
-            <div style={styles.loadingPage}>
+            <div className="customers-page customers-page--loading" style={styles.loadingPage}>
 
-                <div style={styles.spinner}></div>
+                <style>{responsiveStyles}</style>
+
+                <div className="customers-page__spinner" style={styles.spinner} aria-hidden="true"></div>
 
                 <h3 style={styles.loadingTitle}>
                     Loading Customers...
@@ -131,19 +144,21 @@ const CustomerList = () => {
 
     return (
 
-        <div style={styles.page}>
+        <div className="customers-page" style={styles.page}>
+
+            <style>{responsiveStyles}</style>
 
             {/* Header */}
 
-            <div style={styles.header}>
+            <div className="customers-page__header" style={styles.header}>
 
                 <div>
 
-                    <div style={styles.eyebrow}>
+                    <div className="customers-page__eyebrow" style={styles.eyebrow}>
                         CUSTOMER MANAGEMENT
                     </div>
 
-                    <h1 style={styles.title}>
+                    <h1 className="customers-page__title" style={styles.title}>
                         Customers
                     </h1>
 
@@ -155,55 +170,73 @@ const CustomerList = () => {
 
                 <Link
                     to="/customers/add"
-                    style={{
-                        textDecoration: "none"
-                    }}
+                    className="customers-page__primary-action"
                 >
-                    <button
-                        type="button"
-                        style={styles.addButton}
-                    >
-                        + Add Customer
-                    </button>
+                    <Plus size={17} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Add Customer</span>
                 </Link>
 
             </div>
 
             {/* Toolbar */}
 
-            <div style={styles.toolbar}>
+            <div className="customers-page__toolbar" style={styles.toolbar}>
 
-                <div style={styles.searchWrapper}>
+                <div className="customers-page__search" style={styles.searchWrapper}>
 
-                    <span style={styles.searchIcon}>
-                        ⌕
-                    </span>
+                    <Search
+                        size={18}
+                        aria-hidden="true"
+                        className="customers-page__search-icon"
+                    />
 
                     <input
                         type="text"
                         placeholder="Search by name, email or phone..."
+                        aria-label="Search customers by name, email or phone"
                         value={search}
                         onChange={(e) =>
                             setSearch(e.target.value)
                         }
+                        className="customers-page__search-input"
                         style={styles.searchInput}
                     />
 
+                    {search && (
+                        <button
+                            type="button"
+                            className="customers-page__clear-search"
+                            onClick={() => setSearch("")}
+                            aria-label="Clear customer search"
+                            title="Clear search"
+                        >
+                            <X size={16} aria-hidden="true" />
+                        </button>
+                    )}
+
                 </div>
 
-                <div style={styles.countBox}>
-                    {filteredCustomers.length} Customers
+                <div className="customers-page__count" style={styles.countBox} aria-live="polite">
+                    <UsersRound size={16} aria-hidden="true" />
+                    <span>
+                        <strong>{filteredCustomers.length}</strong>
+                        {filteredCustomers.length === 1 ? " customer" : " customers"}
+                    </span>
                 </div>
 
             </div>
 
             {/* Table */}
 
-            <div style={styles.tableCard}>
+            <div className="customers-page__table-card" style={styles.tableCard}>
 
                 <div style={styles.tableWrapper}>
 
-                    <table style={styles.table}>
+                    <table className="customers-table" style={styles.table}>
+
+                        <caption className="customers-page__sr-only">
+                            Customer records and available actions
+                        </caption>
 
                         <thead>
 
@@ -243,10 +276,11 @@ const CustomerList = () => {
 
                                         <tr
                                             key={customer._id}
+                                            className="customers-row"
                                             style={styles.tr}
                                         >
 
-                                            <td style={styles.td}>
+                                                    <td className="customers-table__customer" style={styles.td}>
 
                                                 <div
                                                     style={
@@ -290,21 +324,29 @@ const CustomerList = () => {
 
                                             </td>
 
-                                            <td style={styles.td}>
-                                                {customer.email || "N/A"}
+                                            <td data-label="Email" style={styles.td}>
+                                                <span className="customers-table__contact">
+                                                    <Mail size={15} aria-hidden="true" />
+                                                    <span>{customer.email || "N/A"}</span>
+                                                </span>
                                             </td>
 
                                             <td
+                                                data-label="Phone"
                                                 style={{
                                                     ...styles.td,
                                                     fontWeight: 700,
-                                                    color: "#0f172a"
+                                                    color: "#172b4d"
                                                 }}
                                             >
-                                                {customer.phone || "N/A"}
+                                                <span className="customers-table__contact">
+                                                    <Phone size={15} aria-hidden="true" />
+                                                    <span>{customer.phone || "N/A"}</span>
+                                                </span>
                                             </td>
 
                                             <td
+                                                data-label="Actions"
                                                 style={{
                                                     ...styles.td,
                                                     textAlign: "right"
@@ -319,33 +361,25 @@ const CustomerList = () => {
 
                                                     <Link
                                                         to={`/customers/edit/${customer._id}`}
-                                                        style={{
-                                                            textDecoration:
-                                                                "none"
-                                                        }}
+                                                        className="customers-page__row-action customers-page__row-action--edit"
+                                                        aria-label={`Edit ${customer.name || "customer"}`}
                                                     >
-                                                        <button
-                                                            type="button"
-                                                            style={
-                                                                styles.editButton
-                                                            }
-                                                        >
-                                                            Edit
-                                                        </button>
+                                                        <Pencil size={14} aria-hidden="true" />
+                                                        <span>Edit</span>
                                                     </Link>
 
                                                     <button
                                                         type="button"
+                                                        className="customers-page__row-action customers-page__row-action--delete"
                                                         onClick={() =>
                                                             handleDelete(
                                                                 customer._id
                                                             )
                                                         }
-                                                        style={
-                                                            styles.deleteButton
-                                                        }
+                                                        aria-label={`Delete ${customer.name || "customer"}`}
                                                     >
-                                                        Delete
+                                                        <Trash2 size={14} aria-hidden="true" />
+                                                        <span>Delete</span>
                                                     </button>
 
                                                 </div>
@@ -359,21 +393,16 @@ const CustomerList = () => {
 
                             ) : (
 
-                                <tr>
+                                        <tr className="customers-empty-row">
 
                                     <td
                                         colSpan="4"
-                                        style={
-                                            styles.emptyState
-                                        }
+                                                className="customers-page__empty-state"
+                                                style={styles.emptyState}
                                     >
 
-                                        <div
-                                            style={
-                                                styles.emptyIcon
-                                            }
-                                        >
-                                            👥
+                                                <div className="customers-page__empty-icon" style={styles.emptyIcon}>
+                                                    <UserRound size={26} aria-hidden="true" />
                                         </div>
 
                                         <div
@@ -394,19 +423,10 @@ const CustomerList = () => {
 
                                         <Link
                                             to="/customers/add"
-                                            style={{
-                                                textDecoration:
-                                                    "none"
-                                            }}
+                                                    className="customers-page__empty-action"
                                         >
-                                            <button
-                                                type="button"
-                                                style={
-                                                    styles.emptyButton
-                                                }
-                                            >
-                                                + Add Customer
-                                            </button>
+                                                    <Plus size={16} aria-hidden="true" />
+                                                    <span>Add Customer</span>
                                         </Link>
 
                                     </td>
@@ -429,12 +449,303 @@ const CustomerList = () => {
 
 };
 
+const responsiveStyles = `
+    .customers-page,
+    .customers-page * {
+        box-sizing: border-box;
+    }
+
+    .customers-page {
+        color: #172b4d;
+        background: #f3f6fa;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .customers-page__primary-action,
+    .customers-page__empty-action {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 15px;
+        border: 1px solid #1769aa;
+        border-radius: 6px;
+        color: #ffffff;
+        background: #1769aa;
+        box-shadow: 0 2px 5px rgba(23, 105, 170, 0.15);
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: background-color 140ms ease, box-shadow 140ms ease;
+        white-space: nowrap;
+    }
+
+    .customers-page__primary-action:hover,
+    .customers-page__empty-action:hover {
+        background: #125687;
+        box-shadow: 0 3px 8px rgba(23, 105, 170, 0.2);
+    }
+
+    .customers-page__search-input:focus {
+        border-color: #4c9de0 !important;
+        box-shadow: 0 0 0 3px rgba(76, 157, 224, 0.15);
+    }
+
+    .customers-page__search-icon {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        transform: translateY(-50%);
+        color: #788ba2;
+        pointer-events: none;
+    }
+
+    .customers-page__clear-search,
+    .customers-page__row-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .customers-page__clear-search {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 30px;
+        height: 30px;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 5px;
+        color: #607089;
+        background: transparent;
+    }
+
+    .customers-page__clear-search:hover {
+        color: #172b4d;
+        background: #edf2f7;
+    }
+
+    .customers-page__row-action {
+        min-height: 32px;
+        padding: 0 9px;
+        border: 1px solid #dce3ec;
+        border-radius: 5px;
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .customers-page__row-action--edit {
+        color: #1769aa;
+    }
+
+    .customers-page__row-action--edit:hover {
+        border-color: #b8d3e8;
+        background: #f2f8fc;
+    }
+
+    .customers-page__row-action--delete {
+        color: #a83232;
+    }
+
+    .customers-page__row-action--delete:hover {
+        border-color: #e8c2c2;
+        background: #fff7f7;
+    }
+
+    .customers-page__table-card {
+        box-shadow: 0 2px 8px rgba(23, 43, 77, 0.045);
+    }
+
+    .customers-row {
+        transition: background-color 120ms ease;
+    }
+
+    .customers-row:hover {
+        background: #f8fbfe;
+    }
+
+    .customers-table__contact {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #526581;
+    }
+
+    .customers-table__contact svg {
+        flex: 0 0 auto;
+        color: #8a9bb0;
+    }
+
+    .customers-page__empty-icon {
+        display: inline-grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border-radius: 50%;
+        color: #1769aa;
+        background: #eaf3fa;
+    }
+
+    .customers-page__sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+    }
+
+    .customers-page--loading .customers-page__sr-only {
+        display: none;
+    }
+
+    .customers-page--loading .customers-page__title {
+        margin: 0;
+    }
+
+    .customers-page--loading .customers-page__subtitle {
+        margin: 0;
+    }
+
+    .customers-page__spinner {
+        animation: customers-spin 0.9s linear infinite;
+    }
+
+    @keyframes customers-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 760px) {
+        .customers-page__header {
+            align-items: flex-start !important;
+        }
+
+        .customers-page__table-card {
+            border-radius: 7px !important;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .customers-page {
+            padding: 22px 16px !important;
+        }
+
+        .customers-page__header {
+            flex-direction: column;
+            gap: 16px !important;
+            margin-bottom: 22px !important;
+        }
+
+        .customers-page__primary-action {
+            width: 100%;
+        }
+
+        .customers-page__toolbar {
+            align-items: stretch !important;
+            flex-direction: column;
+            gap: 10px !important;
+        }
+
+        .customers-page__search {
+            max-width: none !important;
+            min-width: 0 !important;
+            width: 100%;
+        }
+
+        .customers-page__count {
+            justify-content: flex-start;
+            min-height: 38px;
+        }
+
+        .customers-table {
+            min-width: 0 !important;
+        }
+
+        .customers-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .customers-table tbody tr.customers-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 0 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        .customers-table tbody tr.customers-row td {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 0 !important;
+            text-align: right !important;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .customers-table tbody tr.customers-row td:first-child {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+            padding-top: 0 !important;
+            text-align: left !important;
+        }
+
+        .customers-table tbody tr.customers-row td[data-label]::before {
+            flex: 0 0 auto;
+            color: #718198;
+            content: attr(data-label);
+            font-size: 11px;
+            font-weight: 650;
+            text-align: left;
+        }
+
+        .customers-table tbody tr.customers-row td:last-child {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+            padding-bottom: 0 !important;
+        }
+
+        .customers-table tbody tr.customers-empty-row,
+        .customers-table tbody tr.customers-empty-row td {
+            display: block;
+            width: 100%;
+        }
+
+        .customers-page__empty-state {
+            padding: 42px 18px !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .customers-page *,
+        .customers-page *::before,
+        .customers-page *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+`;
+
 const styles = {
 
     page: {
-        minHeight: "100vh",
-        background: "#f8fafc",
-        padding: "32px"
+        minHeight: "100%",
+        background: "#f3f6fa",
+        padding: "28px 32px"
     },
 
     loadingPage: {
@@ -443,27 +754,27 @@ const styles = {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f8fafc"
+        background: "#f3f6fa"
     },
 
     spinner: {
         width: "36px",
         height: "36px",
         borderRadius: "50%",
-        border: "4px solid #dbeafe",
-        borderTopColor: "#2563eb"
+        border: "4px solid #dce8f3",
+        borderTopColor: "#1769aa"
     },
 
     loadingTitle: {
         marginTop: "15px",
         marginBottom: "5px",
-        color: "#0f172a",
-        fontWeight: 900
+        color: "#172b4d",
+        fontWeight: 750
     },
 
     loadingText: {
         margin: 0,
-        color: "#64748b"
+        color: "#607089"
     },
 
     header: {
@@ -471,94 +782,78 @@ const styles = {
         justifyContent: "space-between",
         alignItems: "center",
         gap: "20px",
-        marginBottom: "25px"
+        marginBottom: "24px"
     },
 
     eyebrow: {
-        fontSize: "11px",
-        fontWeight: 900,
-        letterSpacing: "1.5px",
-        color: "#2563eb",
-        marginBottom: "7px"
+        fontSize: "10px",
+        fontWeight: 750,
+        letterSpacing: "0.08em",
+        color: "#1769aa",
+        marginBottom: "6px"
     },
 
     title: {
         margin: 0,
-        color: "#0f172a",
-        fontSize: "32px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "30px",
+        lineHeight: 1.2,
+        fontWeight: 750
     },
 
     subtitle: {
-        margin: "8px 0 0",
-        color: "#64748b",
-        fontSize: "14px"
-    },
-
-    addButton: {
-        border: "none",
-        borderRadius: "10px",
-        background: "#2563eb",
-        color: "#ffffff",
-        padding: "12px 18px",
-        fontWeight: 900,
-        cursor: "pointer",
-        boxShadow: "0 8px 18px rgba(37,99,235,0.2)"
+        margin: "7px 0 0",
+        color: "#607089",
+        fontSize: "13px"
     },
 
     toolbar: {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        gap: "15px",
-        marginBottom: "18px",
+        gap: "14px",
+        marginBottom: "14px",
         flexWrap: "wrap"
     },
 
     searchWrapper: {
         position: "relative",
         flex: 1,
-        maxWidth: "600px",
+        maxWidth: "560px",
         minWidth: "280px"
-    },
-
-    searchIcon: {
-        position: "absolute",
-        left: "14px",
-        top: "50%",
-        transform: "translateY(-50%)",
-        color: "#64748b",
-        fontSize: "20px"
     },
 
     searchInput: {
         width: "100%",
         boxSizing: "border-box",
-        padding: "13px 16px 13px 43px",
-        border: "1px solid #dbe3ef",
-        borderRadius: "11px",
+        padding: "10px 42px 10px 40px",
+        border: "1px solid #dce3ec",
+        borderRadius: "6px",
         background: "#ffffff",
-        color: "#0f172a",
-        outline: "none",
-        fontSize: "14px"
+        color: "#172b4d",
+        fontSize: "13px",
+        lineHeight: 1.5
     },
 
     countBox: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "8px",
+        minHeight: "40px",
+        padding: "0 12px",
+        border: "1px solid #dce3ec",
+        borderRadius: "6px",
+        color: "#526581",
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "10px",
-        padding: "11px 15px",
-        fontSize: "13px",
-        fontWeight: 800,
-        color: "#475569"
+        fontSize: "12px",
+        fontWeight: 550
     },
 
     tableCard: {
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "18px",
-        overflow: "hidden",
-        boxShadow: "0 8px 24px rgba(15,23,42,0.05)"
+        border: "1px solid #dce3ec",
+        borderRadius: "8px",
+        overflow: "hidden"
     },
 
     tableWrapper: {
@@ -567,119 +862,88 @@ const styles = {
 
     table: {
         width: "100%",
-        minWidth: "800px",
+        minWidth: "740px",
         borderCollapse: "collapse",
         fontSize: "13px"
     },
 
     th: {
-        padding: "15px 18px",
+        padding: "12px 16px",
         textAlign: "left",
-        background: "#f8fafc",
-        color: "#475569",
-        fontSize: "11px",
-        fontWeight: 900,
+        background: "#f7f9fc",
+        color: "#63748a",
+        fontSize: "10px",
+        fontWeight: 750,
         textTransform: "uppercase",
-        letterSpacing: "0.5px",
-        borderBottom: "1px solid #e2e8f0"
+        letterSpacing: "0.06em",
+        borderBottom: "1px solid #e4eaf1"
     },
 
     tr: {
-        borderBottom: "1px solid #eef2f7"
+        borderBottom: "1px solid #edf1f6"
     },
 
     td: {
-        padding: "16px 18px",
-        color: "#334155",
+        padding: "14px 16px",
+        color: "#526581",
         verticalAlign: "middle"
     },
 
     customerCell: {
         display: "flex",
         alignItems: "center",
-        gap: "12px"
+        gap: "11px"
     },
 
     avatar: {
-        width: "40px",
-        height: "40px",
-        borderRadius: "50%",
-        background: "#dbeafe",
-        color: "#1d4ed8",
+        width: "38px",
+        height: "38px",
+        borderRadius: "8px",
+        background: "#eaf3fa",
+        color: "#1769aa",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontWeight: 900
+        fontWeight: 750,
+        flexShrink: 0
     },
 
     customerName: {
-        color: "#0f172a",
-        fontWeight: 900
+        color: "#172b4d",
+        fontWeight: 650
     },
 
     customerMeta: {
-        marginTop: "3px",
-        color: "#94a3b8",
+        marginTop: "2px",
+        color: "#8493a7",
         fontSize: "11px"
     },
 
     actionGroup: {
         display: "flex",
         justifyContent: "flex-end",
-        gap: "8px"
-    },
-
-    editButton: {
-        border: "1px solid #bfdbfe",
-        background: "#eff6ff",
-        color: "#1d4ed8",
-        borderRadius: "8px",
-        padding: "7px 11px",
-        fontWeight: 800,
-        cursor: "pointer"
-    },
-
-    deleteButton: {
-        border: "1px solid #fecaca",
-        background: "#fef2f2",
-        color: "#b91c1c",
-        borderRadius: "8px",
-        padding: "7px 11px",
-        fontWeight: 800,
-        cursor: "pointer"
+        gap: "6px"
     },
 
     emptyState: {
-        padding: "65px 20px",
+        padding: "54px 20px",
         textAlign: "center",
-        color: "#64748b"
+        color: "#607089"
     },
 
     emptyIcon: {
-        fontSize: "42px",
-        marginBottom: "10px"
+        margin: "0 auto 12px"
     },
 
     emptyTitle: {
-        color: "#0f172a",
-        fontSize: "18px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "17px",
+        fontWeight: 700
     },
 
     emptyText: {
         marginTop: "6px",
         fontSize: "13px"
-    },
-
-    emptyButton: {
-        marginTop: "18px",
-        border: "none",
-        background: "#2563eb",
-        color: "#ffffff",
-        borderRadius: "9px",
-        padding: "10px 15px",
-        fontWeight: 800,
-        cursor: "pointer"
     }
 };
 
