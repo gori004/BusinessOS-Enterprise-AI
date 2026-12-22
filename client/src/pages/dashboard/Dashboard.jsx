@@ -1,4 +1,13 @@
 import { useEffect, useState } from "react";
+import {
+    Activity,
+    ArrowDownToLine,
+    ArrowUpRight,
+    BadgeIndianRupee,
+    Boxes,
+    Receipt,
+    RefreshCw
+} from "lucide-react";
 
 import {
     getDashboard,
@@ -92,13 +101,15 @@ const Dashboard = () => {
 
     return (
 
-        <div style={styles.page}>
+        <div className="business-dashboard" style={styles.page}>
+
+            <style>{responsiveStyles}</style>
 
             {/* =========================
                 HEADER
             ========================= */}
 
-            <div style={styles.header}>
+            <div className="dashboard-header" style={styles.header}>
 
                 <div>
 
@@ -123,9 +134,12 @@ const Dashboard = () => {
                     disabled={refreshing}
                     style={styles.refreshButton}
                 >
-                    {refreshing
-                        ? "Refreshing..."
-                        : "↻ Refresh"}
+                    <RefreshCw
+                        size={15}
+                        aria-hidden="true"
+                        className={refreshing ? "dashboard-refreshing" : ""}
+                    />
+                    {refreshing ? "Refreshing..." : "Refresh"}
                 </button>
 
             </div>
@@ -135,7 +149,7 @@ const Dashboard = () => {
                 MAIN STATS
             ========================= */}
 
-            <div style={styles.statsGrid}>
+            <div className="dashboard-stats" style={styles.statsGrid}>
 
                 <div style={styles.statCard}>
 
@@ -146,7 +160,7 @@ const Dashboard = () => {
                             color: "#1d4ed8"
                         }}
                     >
-                        ↗
+                        <ArrowUpRight size={20} aria-hidden="true" />
                     </div>
 
                     <div>
@@ -173,7 +187,7 @@ const Dashboard = () => {
                             color: "#15803d"
                         }}
                     >
-                        ₹
+                        <BadgeIndianRupee size={20} aria-hidden="true" />
                     </div>
 
                     <div>
@@ -202,7 +216,7 @@ const Dashboard = () => {
                             color: "#6d28d9"
                         }}
                     >
-                        ↓
+                        <ArrowDownToLine size={20} aria-hidden="true" />
                     </div>
 
                     <div>
@@ -229,7 +243,7 @@ const Dashboard = () => {
                             color: "#c2410c"
                         }}
                     >
-                        ₹
+                        <Boxes size={20} aria-hidden="true" />
                     </div>
 
                     <div>
@@ -258,7 +272,7 @@ const Dashboard = () => {
                             color: "#b91c1c"
                         }}
                     >
-                        !
+                        <Activity size={20} aria-hidden="true" />
                     </div>
 
                     <div>
@@ -285,7 +299,7 @@ const Dashboard = () => {
                             color: "#be185d"
                         }}
                     >
-                        ₹
+                        <Receipt size={20} aria-hidden="true" />
                     </div>
 
                     <div>
@@ -330,13 +344,13 @@ const Dashboard = () => {
                 </div>
 
 
-                <div style={styles.summaryGrid}>
+                <div className="dashboard-summary-grid" style={styles.summaryGrid}>
 
                     <div
                         style={{
                             ...styles.summaryCard,
-                            background: "#eff6ff",
-                            borderColor: "#bfdbfe"
+                            background: "#ffffff",
+                            borderColor: "#dce3ec"
                         }}
                     >
 
@@ -356,8 +370,8 @@ const Dashboard = () => {
                     <div
                         style={{
                             ...styles.summaryCard,
-                            background: "#f5f3ff",
-                            borderColor: "#ddd6fe"
+                            background: "#ffffff",
+                            borderColor: "#dce3ec"
                         }}
                     >
 
@@ -377,8 +391,8 @@ const Dashboard = () => {
                     <div
                         style={{
                             ...styles.summaryCard,
-                            background: "#fef2f2",
-                            borderColor: "#fecaca"
+                            background: "#ffffff",
+                            borderColor: "#dce3ec"
                         }}
                     >
 
@@ -438,7 +452,7 @@ const Dashboard = () => {
                 </p>
 
 
-                <div style={styles.summaryGrid}>
+                <div className="dashboard-summary-grid" style={styles.summaryGrid}>
 
                     <div style={styles.paymentCard}>
 
@@ -508,7 +522,7 @@ const Dashboard = () => {
                 LOW STOCK + RECENT SALES
             ========================= */}
 
-            <div style={styles.twoColumn}>
+            <div className="dashboard-columns" style={styles.twoColumn}>
 
                 {/* Low Stock */}
                 <section style={styles.tableCard}>
@@ -804,13 +818,112 @@ const Dashboard = () => {
    STYLES
 ========================= */
 
+const responsiveStyles = `
+    .business-dashboard,
+    .business-dashboard * {
+        box-sizing: border-box;
+    }
+
+    .business-dashboard {
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .business-dashboard .dashboard-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .business-dashboard .dashboard-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .business-dashboard .dashboard-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .business-dashboard table th,
+    .business-dashboard table td {
+        padding: 13px 16px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .business-dashboard table th {
+        background: #f7f9fc;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    .business-dashboard table tbody tr + tr {
+        border-top: 1px solid #edf1f6;
+    }
+
+    .business-dashboard table tbody tr:hover {
+        background: #f8fbff;
+    }
+
+    .business-dashboard button:hover:not(:disabled) {
+        background: #1e40af !important;
+    }
+
+    .business-dashboard button:disabled {
+        cursor: wait;
+        opacity: 0.75;
+    }
+
+    .dashboard-refreshing {
+        animation: dashboard-spin 0.9s linear infinite;
+    }
+
+    @keyframes dashboard-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 1024px) {
+        .business-dashboard .dashboard-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+
+        .business-dashboard .dashboard-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+
+        .business-dashboard .dashboard-columns {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .business-dashboard {
+            padding: 20px 14px !important;
+        }
+
+        .business-dashboard .dashboard-header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 16px !important;
+        }
+
+        .business-dashboard .dashboard-stats,
+        .business-dashboard .dashboard-summary-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        .business-dashboard .dashboard-columns {
+            margin-top: 22px !important;
+        }
+    }
+`;
+
 const styles = {
 
     page: {
         minHeight: "100vh",
-        background: "#f8fafc",
-        padding: "32px",
-        color: "#0f172a"
+        background: "#f3f6fa",
+        padding: "30px 34px",
+        color: "#172b4d"
     },
 
     loadingPage: {
@@ -819,22 +932,22 @@ const styles = {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f8fafc"
+        background: "#f3f6fa"
     },
 
     spinner: {
         width: "36px",
         height: "36px",
         borderRadius: "50%",
-        border: "4px solid #dbeafe",
-        borderTopColor: "#2563eb",
+        border: "4px solid #dbe5f2",
+        borderTopColor: "#1769aa",
         animation: "spin 1s linear infinite"
     },
 
     loadingTitle: {
         marginTop: "15px",
         marginBottom: "4px",
-        color: "#0f172a",
+        color: "#172b4d",
         fontWeight: 900
     },
 
@@ -855,16 +968,16 @@ const styles = {
         fontSize: "11px",
         fontWeight: 900,
         letterSpacing: "1.6px",
-        color: "#2563eb",
+        color: "#1769aa",
         marginBottom: "7px"
     },
 
     heading: {
         margin: 0,
-        fontSize: "34px",
+        fontSize: "32px",
         lineHeight: 1.1,
         fontWeight: 900,
-        color: "#0f172a"
+        color: "#172b4d"
     },
 
     subtitle: {
@@ -877,39 +990,43 @@ const styles = {
 
     refreshButton: {
         border: "none",
-        background: "#0f172a",
+        background: "#17365d",
         color: "#ffffff",
-        borderRadius: "10px",
-        padding: "11px 17px",
+        borderRadius: "6px",
+        padding: "10px 15px",
         fontWeight: 800,
         fontSize: "13px",
         cursor: "pointer",
-        boxShadow: "0 5px 14px rgba(15,23,42,0.12)"
+        boxShadow: "0 2px 5px rgba(23,54,93,0.16)",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "8px"
     },
 
     statsGrid: {
         display: "grid",
         gridTemplateColumns:
-            "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: "16px"
+            "repeat(3, minmax(0, 1fr))",
+        gap: "16px",
+        marginTop: "24px"
     },
 
     statCard: {
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "16px",
-        padding: "20px",
+        border: "1px solid #dce3ec",
+        borderRadius: "8px",
+        padding: "19px 20px",
         display: "flex",
         alignItems: "center",
         gap: "14px",
         boxShadow:
-            "0 8px 24px rgba(15,23,42,0.06)"
+            "0 2px 8px rgba(23,43,77,0.045)"
     },
 
     statIcon: {
         width: "46px",
         height: "46px",
-        borderRadius: "12px",
+        borderRadius: "8px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -920,21 +1037,20 @@ const styles = {
 
     cardLabel: {
         fontSize: "12px",
-        color: "#475569",
+        color: "#64748b",
         fontWeight: 800,
         marginBottom: "7px"
     },
 
     cardValue: {
-        fontSize: "28px",
-        fontWeight: 950,
-        color: "#0f172a",
-        lineHeight: 1.15,
-        letterSpacing: "-0.4px"
+        fontSize: "25px",
+        fontWeight: 800,
+        color: "#172b4d",
+        lineHeight: 1.2
     },
 
     section: {
-        marginTop: "30px"
+        marginTop: "28px"
     },
 
     sectionHeader: {
@@ -943,9 +1059,9 @@ const styles = {
 
     sectionTitle: {
         margin: 0,
-        fontSize: "20px",
-        fontWeight: 900,
-        color: "#0f172a"
+        fontSize: "18px",
+        fontWeight: 750,
+        color: "#172b4d"
     },
 
     sectionSubtitle: {
@@ -958,22 +1074,22 @@ const styles = {
     summaryGrid: {
         display: "grid",
         gridTemplateColumns:
-            "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: "16px",
+            "repeat(3, minmax(0, 1fr))",
+        gap: "14px",
         marginTop: "16px"
     },
 
     summaryCard: {
-        padding: "22px",
-        borderRadius: "16px",
+        padding: "20px",
+        borderRadius: "8px",
         border: "1px solid",
         boxShadow:
-            "0 6px 18px rgba(15,23,42,0.04)"
+            "0 2px 8px rgba(23,43,77,0.035)"
     },
 
     summaryLabel: {
         display: "block",
-        color: "#475569",
+        color: "#526581",
         fontSize: "12px",
         fontWeight: 800
     },
@@ -981,26 +1097,26 @@ const styles = {
     summaryValue: {
         display: "block",
         marginTop: "9px",
-        color: "#0f172a",
-        fontSize: "28px",
-        fontWeight: 950
+        color: "#172b4d",
+        fontSize: "25px",
+        fontWeight: 800
     },
 
     netCard: {
         marginTop: "16px",
-        background: "#0f172a",
-        borderRadius: "18px",
+        background: "#17365d",
+        borderRadius: "8px",
         padding: "24px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         color: "#ffffff",
         boxShadow:
-            "0 10px 24px rgba(15,23,42,0.12)"
+            "0 4px 12px rgba(23,54,93,0.16)"
     },
 
     netLabel: {
-        color: "#94a3b8",
+        color: "#b8c8da",
         fontSize: "11px",
         fontWeight: 900,
         letterSpacing: "1px"
@@ -1009,49 +1125,49 @@ const styles = {
     netValue: {
         marginTop: "7px",
         color: "#ffffff",
-        fontSize: "34px",
-        fontWeight: 950,
+        fontSize: "32px",
+        fontWeight: 800,
         lineHeight: 1.1
     },
 
     netBadge: {
-        background: "#1e293b",
+        background: "#24466d",
         color: "#e2e8f0",
         padding: "8px 12px",
-        borderRadius: "999px",
+        borderRadius: "4px",
         fontSize: "11px",
         fontWeight: 800
     },
 
     paymentCard: {
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "16px",
+        border: "1px solid #dce3ec",
+        borderRadius: "8px",
         padding: "22px",
         boxShadow:
-            "0 6px 18px rgba(15,23,42,0.04)"
+            "0 2px 8px rgba(23,43,77,0.035)"
     },
 
     twoColumn: {
         display: "grid",
         gridTemplateColumns:
-            "repeat(auto-fit, minmax(420px, 1fr))",
-        gap: "20px",
-        marginTop: "30px"
+            "repeat(2, minmax(0, 1fr))",
+        gap: "18px",
+        marginTop: "28px"
     },
 
     tableCard: {
         background: "#ffffff",
-        border: "1px solid #dbe3ef",
-        borderRadius: "18px",
+        border: "1px solid #dce3ec",
+        borderRadius: "8px",
         overflow: "hidden",
         boxShadow:
-            "0 8px 24px rgba(15,23,42,0.05)"
+            "0 2px 8px rgba(23,43,77,0.045)"
     },
 
     tableHeader: {
-        padding: "20px 22px",
-        borderBottom: "1px solid #e2e8f0",
+        padding: "18px 20px",
+        borderBottom: "1px solid #e7edf4",
         background: "#ffffff"
     },
 
@@ -1063,23 +1179,23 @@ const styles = {
         width: "100%",
         borderCollapse: "collapse",
         fontSize: "13px",
-        color: "#334155"
+        color: "#354966"
     },
 
     boldText: {
         fontWeight: 800,
-        color: "#0f172a"
+        color: "#172b4d"
     },
 
     amountText: {
         fontWeight: 900,
-        color: "#0f172a"
+        color: "#1769aa"
     },
 
     stockBadge: {
         display: "inline-block",
         padding: "5px 9px",
-        borderRadius: "999px",
+        borderRadius: "4px",
         fontSize: "11px",
         fontWeight: 900
     },
@@ -1087,7 +1203,7 @@ const styles = {
     statusBadge: {
         display: "inline-block",
         padding: "5px 9px",
-        borderRadius: "999px",
+        borderRadius: "4px",
         fontSize: "11px",
         fontWeight: 900
     },
