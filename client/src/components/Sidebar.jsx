@@ -1,70 +1,138 @@
 import {
     LayoutDashboard,
     Package,
+    Plus,
     Users,
+    Truck,
     ShoppingCart,
-    FileText,
+    ReceiptText,
+    Wallet,
+    BookOpen,
+    BarChart3,
     Bell,
-    Settings
+    Settings,
+    X
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
-const Sidebar = () => {
+const navGroups = [
+    {
+        label: "Workspace",
+        items: [
+            { label: "Dashboard", path: "/", icon: LayoutDashboard }
+        ]
+    },
+    {
+        label: "Business",
+        items: [
+            { label: "Products", path: "/products", icon: Package },
+            { label: "Add Product", path: "/products/add", icon: Plus, exact: true },
+            { label: "Customers", path: "/customers", icon: Users },
+            { label: "Suppliers", path: "/suppliers", icon: Truck }
+        ]
+    },
+    {
+        label: "Operations",
+        items: [
+            { label: "Purchases", path: "/purchases", icon: ShoppingCart },
+            { label: "Sales", path: "/sales", icon: ReceiptText },
+            { label: "Expenses", path: "/expenses", icon: Wallet },
+            { label: "Ledger", path: "/ledger", icon: BookOpen }
+        ]
+    },
+    {
+        label: "Insights",
+        items: [
+            { label: "Reports", path: "/reports", icon: BarChart3 }
+        ]
+    },
+    {
+        label: "Administration",
+        items: [
+            { label: "Notifications", path: "/notifications", icon: Bell },
+            { label: "Settings", path: "/settings", icon: Settings }
+        ]
+    }
+];
+
+const isItemActive = (item, pathname) => {
+    if (item.path === "/") {
+        return pathname === "/" || pathname === "/dashboard";
+    }
+
+    if (item.exact) {
+        return pathname === item.path;
+    }
+
+    if (item.path === "/products") {
+        return pathname === "/products" || pathname.startsWith("/products/edit/");
+    }
+
+    return pathname === item.path || pathname.startsWith(`${item.path}/`);
+};
+
+const Sidebar = ({ isOpen = false, onClose = () => {} }) => {
 
     return (
-
-        <div className="w-64 h-screen bg-slate-900 text-white">
-
-            <h1 className="text-2xl font-bold p-5">
-
-                BusinessOS
-
-            </h1>
-
-            <nav className="flex flex-col gap-4 p-5">
-
-                <Link to="/">
-                    <LayoutDashboard /> Dashboard
+        <aside
+            id="primary-navigation"
+            className={`app-sidebar${isOpen ? " app-sidebar--open" : ""}`}
+            aria-label="Primary navigation"
+        >
+            <div className="app-sidebar__brand-row">
+                <Link
+                    className="app-sidebar__brand"
+                    to="/dashboard"
+                    onClick={onClose}
+                    aria-label="BusinessOS home"
+                >
+                    <span className="app-sidebar__brand-mark">B</span>
+                    <span>Business<span className="app-sidebar__brand-accent">OS</span></span>
                 </Link>
+                <button
+                    type="button"
+                    className="app-sidebar__close"
+                    aria-label="Close navigation menu"
+                    onClick={onClose}
+                >
+                    <X size={19} aria-hidden="true" />
+                </button>
+            </div>
 
-                <Link to="/products">
-    Products
-</Link>
+            <nav className="app-sidebar__nav">
+                {navGroups.map((group) => (
+                    <section className="app-sidebar__group" key={group.label}>
+                        <h2 className="app-sidebar__group-label">{group.label}</h2>
+                        <div className="app-sidebar__links">
+                            {group.items.map((item) => {
+                                const Icon = item.icon;
 
-                <Link to="/customers">
-    Customers
-</Link>
-<Link to="/suppliers">
-    Suppliers
-</Link>
-
-                <Link to="/sales">
-    Sales
-</Link>
-
-                <Link to="/reports">
-                    <FileText /> Reports
-                </Link>
-
-                <Link to="/notifications">
-                    <Bell /> Notifications
-                </Link>
-                <Link to="/products/add">
-    Add Product
-</Link>
-<Link to="/purchases">
-    Purchases
-</Link>
-
-                <Link to="/settings">
-                    <Settings /> Settings
-                </Link>
-
+                                return (
+                                    <NavLink
+                                        key={item.path}
+                                        to={item.path}
+                                        end={item.path === "/" || item.exact}
+                                        isActive={(_, location) =>
+                                            isItemActive(item, location.pathname)
+                                        }
+                                        className={({ isActive }) =>
+                                            `app-sidebar__link${isActive ? " app-sidebar__link--active" : ""}`
+                                        }
+                                        onClick={onClose}
+                                    >
+                                        <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                                        <span>{item.label}</span>
+                                    </NavLink>
+                                );
+                            })}
+                        </div>
+                    </section>
+                ))}
             </nav>
 
-        </div>
-
+            <div className="app-sidebar__footer">Enterprise workspace</div>
+        </aside>
     );
 
 };

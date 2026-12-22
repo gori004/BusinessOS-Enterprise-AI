@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { Bell, LogOut, Menu } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { logout } from "../redux/slices/authSlice";
 import api from "../services/api";
 
-const Navbar = () => {
+const Navbar = ({ onMenuClick, isMenuOpen = false }) => {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -66,195 +67,69 @@ const Navbar = () => {
         });
     };
 
-    const navItems = [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Products", path: "/products" },
-        { label: "Customers", path: "/customers" },
-        { label: "Suppliers", path: "/suppliers" },
-        { label: "Purchases", path: "/purchases" },
-        { label: "Sales", path: "/sales" },
-        { label: "Expenses", path: "/expenses" },
-        { label: "Ledger", path: "/ledger" },
-        { label: "Reports", path: "/reports" }
-    ];
-
     return (
-        <header
-            style={{
-                position: "sticky",
-                top: 0,
-                zIndex: 1000,
-                background: "#0f172a",
-                color: "#fff",
-                boxShadow: "0 4px 20px rgba(15,23,42,0.12)"
-            }}
-        >
-
-            {/* Top */}
-            <div
-                style={{
-                    maxWidth: "1600px",
-                    margin: "0 auto",
-                    padding: "16px 24px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between"
-                }}
-            >
-
-                <div
-                    onClick={() => navigate("/dashboard")}
-                    style={{
-                        fontSize: "26px",
-                        fontWeight: 900,
-                        cursor: "pointer"
-                    }}
-                >
-                    Business
-                    <span style={{ color: "#38bdf8" }}>
-                        OS
-                    </span>
-                </div>
-
-                <div
-                    style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "16px"
-                    }}
-                >
-
-                    {/* Notification Bell */}
+        <header className="app-topbar">
+            <div className="app-topbar__inner">
+                <div className="app-topbar__leading">
                     <button
                         type="button"
+                        className="app-topbar__menu-toggle"
+                        onClick={onMenuClick}
+                        aria-label="Open navigation menu"
+                        aria-expanded={isMenuOpen}
+                        aria-controls="primary-navigation"
+                    >
+                        <Menu size={20} aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        className="app-topbar__home"
+                        onClick={() => navigate("/dashboard")}
+                        aria-label="Go to dashboard"
+                    >
+                        Business<span>OS</span>
+                    </button>
+                    <span className="app-topbar__divider" aria-hidden="true" />
+                    <span className="app-topbar__workspace-label">Business workspace</span>
+                </div>
+
+                <div className="app-topbar__actions">
+                    <button
+                        type="button"
+                        className="app-topbar__icon-button app-topbar__notifications"
                         onClick={() => navigate("/notifications")}
-                        style={{
-                            position: "relative",
-                            width: "42px",
-                            height: "42px",
-                            borderRadius: "50%",
-                            border: "1px solid #334155",
-                            background: "#1e293b",
-                            color: "#fff",
-                            cursor: "pointer",
-                            fontSize: "20px"
-                        }}
+                        aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
                         title="Notifications"
                     >
-                        🔔
-
+                        <Bell size={19} aria-hidden="true" />
                         {unreadCount > 0 && (
-                            <span
-                                style={{
-                                    position: "absolute",
-                                    top: "-4px",
-                                    right: "-4px",
-                                    minWidth: "20px",
-                                    height: "20px",
-                                    padding: "0 5px",
-                                    borderRadius: "999px",
-                                    background: "#ef4444",
-                                    color: "#fff",
-                                    fontSize: "11px",
-                                    fontWeight: 900,
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    border: "2px solid #0f172a"
-                                }}
-                            >
-                                {unreadCount > 99
-                                    ? "99+"
-                                    : unreadCount}
+                            <span className="app-topbar__notification-count">
+                                {unreadCount > 99 ? "99+" : unreadCount}
                             </span>
                         )}
                     </button>
 
-                    {/* User */}
-                    <div
-                        style={{
-                            textAlign: "right"
-                        }}
-                    >
-                        <div
-                            style={{
-                                fontWeight: 800,
-                                fontSize: "14px",
-                                color: "#ffffff"
-                            }}
-                        >
-                            {user?.fullName || "User"}
-                        </div>
-
-                        <div
-                            style={{
-                                color: "#cbd5e1",
-                                fontSize: "12px"
-                            }}
-                        >
-                            {user?.role || ""}
-                        </div>
+                    <div className="app-topbar__user" aria-label="Authenticated user">
+                        <span className="app-topbar__avatar" aria-hidden="true">
+                            {(user?.fullName || "U").trim().charAt(0).toUpperCase()}
+                        </span>
+                        <span className="app-topbar__user-details">
+                            <span className="app-topbar__user-name">{user?.fullName || "User"}</span>
+                            <span className="app-topbar__user-role">{user?.role || ""}</span>
+                        </span>
                     </div>
 
                     <button
                         type="button"
+                        className="app-topbar__logout"
                         onClick={handleLogout}
-                        style={{
-                            background: "#ef4444",
-                            color: "#fff",
-                            border: "none",
-                            borderRadius: "9px",
-                            padding: "10px 16px",
-                            fontWeight: 800,
-                            cursor: "pointer"
-                        }}
+                        aria-label="Log out"
                     >
-                        Logout
+                        <LogOut size={17} aria-hidden="true" />
+                        <span className="app-topbar__logout-label">Logout</span>
                     </button>
-
                 </div>
-
             </div>
-
-            {/* Navigation */}
-            <nav
-                style={{
-                    maxWidth: "1600px",
-                    margin: "0 auto",
-                    padding: "0 20px 14px",
-                    display: "flex",
-                    gap: "6px",
-                    overflowX: "auto"
-                }}
-            >
-
-                {navItems.map((item) => (
-
-                    <NavLink
-                        key={item.path}
-                        to={item.path}
-                        style={({ isActive }) => ({
-                            textDecoration: "none",
-                            color: isActive
-                                ? "#ffffff"
-                                : "#cbd5e1",
-                            background: isActive
-                                ? "#2563eb"
-                                : "transparent",
-                            padding: "9px 13px",
-                            borderRadius: "9px",
-                            fontSize: "13px",
-                            fontWeight: 700,
-                            whiteSpace: "nowrap"
-                        })}
-                    >
-                        {item.label}
-                    </NavLink>
-
-                ))}
-
-            </nav>
-
         </header>
     );
 };

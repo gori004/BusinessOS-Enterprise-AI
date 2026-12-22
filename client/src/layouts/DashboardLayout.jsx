@@ -1,28 +1,36 @@
 import Navbar from "../components/Navbar";
+import Sidebar from "../components/Sidebar";
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
 const DashboardLayout = () => {
+    const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
     return (
-        <div
-            style={{
-                minHeight: "100vh",
-                background: "#f8fafc"
-            }}
-        >
+        <div className="app-shell">
+            <Sidebar
+                isOpen={mobileNavOpen}
+                onClose={() => setMobileNavOpen(false)}
+            />
 
-            <Navbar />
+            {mobileNavOpen && (
+                <button
+                    type="button"
+                    className="app-shell__scrim"
+                    aria-label="Close navigation menu"
+                    onClick={() => setMobileNavOpen(false)}
+                />
+            )}
 
-            <main
-                style={{
-                    width: "100%",
-                    maxWidth: "1600px",
-                    margin: "0 auto"
-                }}
-            >
-                <Outlet />
-            </main>
-
+            <div className="app-shell__workspace">
+                <Navbar
+                    isMenuOpen={mobileNavOpen}
+                    onMenuClick={() => setMobileNavOpen(true)}
+                />
+                <main className="app-shell__content">
+                    <Outlet />
+                </main>
+            </div>
         </div>
     );
 };
