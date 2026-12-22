@@ -1,4 +1,13 @@
 import { useEffect, useState } from "react";
+import {
+    ArrowRight,
+    Banknote,
+    BarChart3,
+    Printer,
+    RefreshCw,
+    ShoppingCart,
+    Wallet
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 import api from "../../services/api";
@@ -770,21 +779,21 @@ const Reports = () => {
             name: "Sales",
             description:
                 "View sales transactions and invoice performance.",
-            icon: "💰"
+            icon: <Banknote size={20} strokeWidth={1.8} aria-hidden="true" />
         },
 
         {
             name: "Purchases",
             description:
                 "View supplier purchases and purchase totals.",
-            icon: "🧾"
+            icon: <ShoppingCart size={20} strokeWidth={1.8} aria-hidden="true" />
         },
 
         {
             name: "Expenses",
             description:
                 "View business expenses and spending categories.",
-            icon: "💸"
+            icon: <Wallet size={20} strokeWidth={1.8} aria-hidden="true" />
         }
 
     ];
@@ -797,9 +806,12 @@ const Reports = () => {
     if (loading) {
 
         return (
-            <div style={styles.loadingPage}>
+            <div className="reports-page reports-page--loading" style={styles.loadingPage}>
+
+                <style>{responsiveStyles}</style>
 
                 <div
+                    className="reports-page__spinner"
                     style={
                         styles.spinner
                     }
@@ -1271,13 +1283,15 @@ const Reports = () => {
 
     return (
 
-        <div style={styles.page}>
+            <div className="reports-page" style={styles.page}>
 
-            <div style={styles.container}>
+                <style>{responsiveStyles}</style>
+
+            <div className="reports-page__container" style={styles.container}>
 
                 {/* HEADER */}
 
-                <div style={styles.header}>
+                <div className="reports-page__header" style={styles.header}>
 
                     <div>
 
@@ -1314,11 +1328,13 @@ const Reports = () => {
                         onClick={
                             loadReports
                         }
+                        className="reports-page__utility-button"
                         style={
                             styles.refreshButton
                         }
                     >
-                        ↻ Refresh
+                        <RefreshCw size={15} aria-hidden="true" />
+                        <span>Refresh</span>
                     </button>
 
                 </div>
@@ -1327,6 +1343,7 @@ const Reports = () => {
                 {/* REPORT CARDS */}
 
                 <div
+                    className="reports-page__categories"
                     style={
                         styles.reportGrid
                     }
@@ -1345,6 +1362,8 @@ const Reports = () => {
                                         report.name
                                     )
                                 }
+                                aria-pressed={activeReport === report.name}
+                                className={`reports-page__category${activeReport === report.name ? " reports-page__category--active" : ""}`}
                                 style={{
                                     ...styles.reportCard,
 
@@ -1357,6 +1376,7 @@ const Reports = () => {
                             >
 
                                 <div
+                                    className="reports-page__category-icon"
                                     style={
                                         styles.reportIcon
                                     }
@@ -1391,11 +1411,12 @@ const Reports = () => {
                                 </div>
 
                                 <span
+                                    className="reports-page__category-arrow"
                                     style={
                                         styles.arrow
                                     }
                                 >
-                                    →
+                                    <ArrowRight size={17} aria-hidden="true" />
                                 </span>
 
                             </button>
@@ -1409,12 +1430,14 @@ const Reports = () => {
                 {/* REPORT CONTENT */}
 
                 <div
+                    className="reports-page__content-card"
                     style={
                         styles.contentCard
                     }
                 >
 
                     <div
+                        className="reports-page__content-header"
                         style={
                             styles.contentHeader
                         }
@@ -1447,17 +1470,20 @@ const Reports = () => {
                             onClick={
                                 printReport
                             }
+                            className="reports-page__utility-button reports-page__print-button"
                             style={
                                 styles.printButton
                             }
                         >
-                            🖨 Print Report
+                            <Printer size={16} aria-hidden="true" />
+                            <span>Print Report</span>
                         </button>
 
                     </div>
 
 
                     <div
+                        className="reports-page__content-body"
                         style={
                             styles.contentBody
                         }
@@ -1466,6 +1492,7 @@ const Reports = () => {
                         {/* METRICS */}
 
                         <div
+                            className="reports-page__metrics"
                             style={
                                 styles.metricGrid
                             }
@@ -1523,6 +1550,7 @@ const Reports = () => {
                         {/* TABLE */}
 
                         <div
+                            className="reports-page__table-card"
                             style={
                                 styles.tableCard
                             }
@@ -1604,11 +1632,12 @@ const EmptyReport = () => {
         >
 
             <div
+                className="reports-page__empty-icon"
                 style={
                     styles.emptyIcon
                 }
             >
-                📊
+                <BarChart3 size={26} aria-hidden="true" />
             </div>
 
             <h3
@@ -1639,12 +1668,194 @@ const EmptyReport = () => {
 // STYLES
 // ==========================================
 
+const responsiveStyles = `
+    .reports-page,
+    .reports-page * {
+        box-sizing: border-box;
+    }
+
+    .reports-page {
+        color: #172b4d;
+        background: #f3f6fa;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .reports-page__utility-button {
+        display: inline-flex;
+        min-height: 38px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: border-color 140ms ease, background-color 140ms ease;
+        white-space: nowrap;
+    }
+
+    .reports-page__utility-button:hover {
+        border-color: #b8c8d8 !important;
+        background: #f7f9fc !important;
+    }
+
+    .reports-page__categories {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .reports-page__category {
+        border: 1px solid #dce3ec !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(23, 43, 77, 0.04) !important;
+        transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .reports-page__category:hover {
+        border-color: #b8cde0 !important;
+        background: #fbfdff;
+        box-shadow: 0 4px 12px rgba(23, 43, 77, 0.08) !important;
+    }
+
+    .reports-page__category--active {
+        border: 1px solid #1769aa !important;
+        background: #f7fbfe;
+        box-shadow: inset 0 0 0 1px #1769aa, 0 2px 8px rgba(23, 43, 77, 0.06) !important;
+    }
+
+    .reports-page__category-icon {
+        border-radius: 7px !important;
+        color: #1769aa;
+        background: #eaf3fa !important;
+    }
+
+    .reports-page__category-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .reports-page__content-card {
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(23, 43, 77, 0.045) !important;
+    }
+
+    .reports-page__content-header {
+        min-height: 76px;
+        background: #ffffff;
+    }
+
+    .reports-page__content-body {
+        background: #ffffff;
+    }
+
+    .reports-page__metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    .reports-page__table-card {
+        border-radius: 7px !important;
+    }
+
+    .reports-page table th {
+        padding: 12px 14px;
+        border-bottom: 1px solid #e4eaf1;
+        background: #f7f9fc;
+        color: #63748a;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+    }
+
+    .reports-page table td {
+        padding: 13px 14px;
+        border-bottom: 1px solid #edf1f6;
+        color: #526581;
+        vertical-align: middle;
+    }
+
+    .reports-page table tbody tr:hover {
+        background: #f8fbfe;
+    }
+
+    .reports-page__empty-icon {
+        display: grid;
+        width: 50px;
+        height: 50px;
+        place-items: center;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        color: #1769aa;
+        background: #eaf3fa;
+    }
+
+    @media (max-width: 900px) {
+        .reports-page__categories,
+        .reports-page__metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .reports-page {
+            padding: 22px 16px !important;
+        }
+
+        .reports-page__header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 22px !important;
+        }
+
+        .reports-page__header > .reports-page__utility-button {
+            width: 100%;
+        }
+
+        .reports-page__categories,
+        .reports-page__metrics {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        .reports-page__content-header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 14px;
+            padding: 18px !important;
+        }
+
+        .reports-page__print-button {
+            width: 100%;
+        }
+
+        .reports-page__content-body {
+            padding: 16px !important;
+        }
+
+        .reports-page table {
+            min-width: 620px !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reports-page *,
+        .reports-page *::before,
+        .reports-page *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    @keyframes reports-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .reports-page__spinner {
+        animation: reports-spin 0.9s linear infinite;
+    }
+`;
+
 const styles = {
 
     page: {
         minHeight: "100vh",
-        background: "#f8fafc",
-        padding: "32px"
+        background: "#f3f6fa",
+        padding: "28px 32px"
     },
 
     container: {
@@ -1660,33 +1871,34 @@ const styles = {
     },
 
     eyebrow: {
-        color: "#2563eb",
-        fontSize: "11px",
-        fontWeight: 900,
-        letterSpacing: "1.5px",
-        marginBottom: "7px"
+        color: "#1769aa",
+        fontSize: "10px",
+        fontWeight: 750,
+        letterSpacing: "0.08em",
+        marginBottom: "6px"
     },
 
     title: {
         margin: 0,
-        color: "#0f172a",
-        fontSize: "32px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "30px",
+        lineHeight: 1.2,
+        fontWeight: 750
     },
 
     subtitle: {
-        margin: "8px 0 0",
-        color: "#64748b",
-        fontSize: "14px"
+        margin: "7px 0 0",
+        color: "#607089",
+        fontSize: "13px"
     },
 
     refreshButton: {
-        border: "1px solid #cbd5e1",
+        border: "1px solid #dce3ec",
         background: "#ffffff",
-        color: "#334155",
-        borderRadius: "9px",
-        padding: "10px 15px",
-        fontWeight: 800,
+        color: "#40536d",
+        borderRadius: "6px",
+        padding: "0 13px",
+        fontWeight: 600,
         cursor: "pointer"
     },
 
@@ -1694,47 +1906,47 @@ const styles = {
         display: "grid",
         gridTemplateColumns:
             "repeat(3, minmax(0, 1fr))",
-        gap: "16px",
-        marginBottom: "22px"
+        gap: "14px",
+        marginBottom: "20px"
     },
 
     reportCard: {
         position: "relative",
         textAlign: "left",
         background: "#ffffff",
-        borderRadius: "16px",
-        padding: "20px",
-        minHeight: "150px",
+        borderRadius: "8px",
+        padding: "18px",
+        minHeight: "142px",
         cursor: "pointer",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
         boxShadow:
-            "0 6px 18px rgba(15,23,42,0.04)"
+            "0 2px 8px rgba(23,43,77,0.04)"
     },
 
     reportIcon: {
-        width: "44px",
-        height: "44px",
-        borderRadius: "12px",
-        background: "#eff6ff",
+        width: "40px",
+        height: "40px",
+        borderRadius: "7px",
+        background: "#eaf3fa",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         fontSize: "20px",
-        marginBottom: "15px"
+        marginBottom: "13px"
     },
 
     reportTitle: {
         margin: 0,
-        color: "#0f172a",
-        fontSize: "17px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "16px",
+        fontWeight: 700
     },
 
     reportDescription: {
         margin: "7px 0 0",
-        color: "#64748b",
+        color: "#607089",
         fontSize: "12px",
         lineHeight: 1.5
     },
@@ -1743,32 +1955,32 @@ const styles = {
         position: "absolute",
         right: "18px",
         bottom: "17px",
-        color: "#2563eb",
+        color: "#1769aa",
         fontSize: "20px",
-        fontWeight: 900
+        fontWeight: 700
     },
 
     contentCard: {
         background: "#ffffff",
         border:
-            "1px solid #dbe3ef",
-        borderRadius: "18px",
+            "1px solid #dce3ec",
+        borderRadius: "8px",
         overflow: "hidden",
         boxShadow:
-            "0 8px 24px rgba(15,23,42,0.05)"
+            "0 2px 8px rgba(23,43,77,0.045)"
     },
 
     contentHeader: {
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: "22px 26px",
+        padding: "19px 22px",
         borderBottom:
-            "1px solid #e2e8f0"
+            "1px solid #e7edf4"
     },
 
     contentEyebrow: {
-        color: "#64748b",
+        color: "#718198",
         fontSize: "10px",
         fontWeight: 900,
         letterSpacing: "1px"
@@ -1776,24 +1988,24 @@ const styles = {
 
     contentTitle: {
         margin: "6px 0 0",
-        color: "#0f172a",
-        fontSize: "22px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "20px",
+        fontWeight: 700
     },
 
     printButton: {
         border:
-            "1px solid #cbd5e1",
+            "1px solid #dce3ec",
         background: "#ffffff",
-        color: "#334155",
-        borderRadius: "9px",
-        padding: "10px 14px",
-        fontWeight: 800,
+        color: "#40536d",
+        borderRadius: "6px",
+        padding: "0 13px",
+        fontWeight: 600,
         cursor: "pointer"
     },
 
     contentBody: {
-        padding: "24px"
+        padding: "22px"
     },
 
     metricGrid: {
@@ -1805,31 +2017,31 @@ const styles = {
     },
 
     metricCard: {
-        background: "#f8fafc",
+        background: "#f7f9fc",
         border:
-            "1px solid #e2e8f0",
-        borderRadius: "14px",
-        padding: "18px"
+            "1px solid #e4eaf1",
+        borderRadius: "7px",
+        padding: "16px"
     },
 
     metricLabel: {
-        color: "#64748b",
-        fontSize: "11px",
-        fontWeight: 900,
-        letterSpacing: "0.7px"
+        color: "#718198",
+        fontSize: "10px",
+        fontWeight: 700,
+        letterSpacing: "0.06em"
     },
 
     metricValue: {
         marginTop: "7px",
-        color: "#0f172a",
-        fontSize: "24px",
-        fontWeight: 950
+        color: "#172b4d",
+        fontSize: "23px",
+        fontWeight: 750
     },
 
     tableCard: {
         border:
-            "1px solid #e2e8f0",
-        borderRadius: "14px",
+            "1px solid #dce3ec",
+        borderRadius: "7px",
         overflow: "hidden",
         background: "#ffffff"
     },
@@ -1840,7 +2052,7 @@ const styles = {
 
     table: {
         width: "100%",
-        minWidth: "850px",
+        minWidth: "760px",
         borderCollapse: "collapse",
         fontSize: "13px"
     },
@@ -1848,22 +2060,22 @@ const styles = {
     th: {
         padding: "14px 16px",
         textAlign: "left",
-        background: "#f8fafc",
-        color: "#475569",
-        fontSize: "11px",
-        fontWeight: 900,
+        background: "#f7f9fc",
+        color: "#63748a",
+        fontSize: "10px",
+        fontWeight: 750,
         textTransform: "uppercase",
         letterSpacing: "0.5px",
         borderBottom:
-            "1px solid #e2e8f0"
+            "1px solid #e4eaf1"
     },
 
     td: {
         padding: "14px 16px",
-        color: "#334155",
+        color: "#526581",
         verticalAlign: "middle",
         borderBottom:
-            "1px solid #eef2f7"
+            "1px solid #edf1f6"
     },
 
     emptyState: {
@@ -1882,15 +2094,15 @@ const styles = {
 
     emptyTitle: {
         margin: 0,
-        color: "#0f172a",
-        fontSize: "18px",
-        fontWeight: 900
+        color: "#172b4d",
+        fontSize: "17px",
+        fontWeight: 700
     },
 
     emptyText: {
         maxWidth: "500px",
         margin: "8px auto 0",
-        color: "#64748b",
+        color: "#607089",
         fontSize: "13px",
         lineHeight: 1.6
     },
@@ -1901,7 +2113,7 @@ const styles = {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f8fafc"
+        background: "#f3f6fa"
     },
 
     spinner: {
@@ -1909,21 +2121,22 @@ const styles = {
         height: "36px",
         borderRadius: "50%",
         border:
-            "4px solid #dbeafe",
+            "4px solid #dce8f3",
         borderTopColor:
-            "#2563eb"
+            "#1769aa",
+        animation: "reports-spin 0.9s linear infinite"
     },
 
     loadingTitle: {
         marginTop: "15px",
         marginBottom: "5px",
-        color: "#0f172a",
-        fontWeight: 900
+        color: "#172b4d",
+        fontWeight: 750
     },
 
     loadingText: {
         margin: 0,
-        color: "#64748b"
+        color: "#607089"
     }
 
 };
