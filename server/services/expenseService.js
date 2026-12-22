@@ -105,9 +105,11 @@ const updateExpenseService = async (
 
 
     // Update corresponding ledger entry
-    await updateLedgerEntry(
+    const updatedLedgerEntry = await updateLedgerEntry(
 
         String(id),
+
+        expense.organization,
 
         {
             amount: Number(
@@ -122,6 +124,12 @@ const updateExpenseService = async (
         }
 
     );
+
+    if (!updatedLedgerEntry) {
+        throw new Error(
+            "Expense was updated, but its ledger entry could not be synchronized"
+        );
+    }
 
 
     return updatedExpense;
